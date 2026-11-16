@@ -27,8 +27,8 @@ const Admin = () => {
   return (
     <div className="flex w-full bg-[#000814] text-richblack-5">
       <Sidebar />
-      <div ref={contentRef} className="overflow-auto w-full">
-        <div className="mx-auto max-w-[1050px] py-10">
+      <div ref={contentRef} className="max-w-screen flex-1 overflow-x-hidden">
+        <div className=" mx-auto max-w-[1140px]  py-10">
           <Outlet />
         </div>
       </div>

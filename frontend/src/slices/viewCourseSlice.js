@@ -24,7 +24,15 @@ const viewCourseSlice = createSlice({
       state.completedLectures = action.payload
     },
     updateCompletedLectures: (state, action) => {
-      state.completedLectures = [...state.completedLectures, action.payload]
+      const subsectionId = action.payload?.toString();
+
+      const alreadyCompleted = state.completedLectures.some(
+        (id) => id.toString() === subsectionId
+      );
+
+      if (!alreadyCompleted) {
+        state.completedLectures.push(subsectionId);
+      }
     },
   },
 })

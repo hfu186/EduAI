@@ -255,7 +255,7 @@ export default function UserManagement() {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8">
+    <div className="overflow-y-hidden p-4 md:p-8">
       <style>{`
         @keyframes um-fade-in { from { opacity: 0 } to { opacity: 1 } }
         @keyframes um-pop-in { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }

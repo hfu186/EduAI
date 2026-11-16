@@ -184,7 +184,7 @@ const AdminCategoryManager = () => {
   const descError = submitted && !formData.description.trim();
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8">
+    <div className="flex-1 overflow-y-auto p-4 md:p-4">
       <style>{`
         @keyframes cat-fade { from { opacity: 0 } to { opacity: 1 } }
         @keyframes cat-pop { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
@@ -307,9 +307,9 @@ const AdminCategoryManager = () => {
             {visibleCategories.map((category) => (
               <div
                 key={category._id}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-richblack-700 bg-richblack-800 p-5 transition-all hover:-translate-y-1 hover:border-richblack-500 hover:shadow-xl hover:shadow-black/30"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-richblack-700 bg-richblack-800 p-4 transition-all hover:-translate-y-1 hover:border-richblack-500 hover:shadow-xl hover:shadow-black/30"
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2">
                   <div
                     className={`grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl text-white shadow-md ${colorFor(
                       category.name
@@ -327,12 +327,12 @@ const AdminCategoryManager = () => {
                   </div>
                 </div>
 
-                <p className="mt-4 line-clamp-3 min-h-[3.75rem] text-sm leading-relaxed text-richblack-300">
+                <p className="mt-4 line-clamp-3 min-h-[3.5rem] text-sm leading-relaxed text-richblack-300">
                   {category.description || "No description"}
                 </p>
 
-                <div className="mt-4 flex items-center justify-between border-t border-richblack-700 pt-4">
-                  <span className="flex items-center gap-1.5 text-xs text-richblack-400">
+                <div className="mt-2 flex items-center justify-between border-t border-richblack-700 pt-2">
+                  <span className="flex items-center gap-1 text-xs text-richblack-400">
                     {Array.isArray(category.courses) && (
                       <>
                         <HiOutlineBookOpen />
@@ -341,13 +341,13 @@ const AdminCategoryManager = () => {
                     )}
                   </span>
 
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     <button
                       title={t("pages.admin.category_management.edit_selected")}
                       onClick={() => handleEdit(category)}
                       className="rounded-lg bg-richblack-700 p-2 text-base text-richblack-100 transition-colors hover:bg-yellow-500 hover:text-richblack-900"
                     >
-                      <HiOutlinePencil />
+                      <HiOutlinePencil className="text-sm" />
                     </button>
                     <button
                       title="Delete"

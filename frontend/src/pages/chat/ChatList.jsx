@@ -264,7 +264,7 @@ const ChatList = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] p-2 items-center justify-center">
+    <div className="mt-8 min-h-[calc(100vh-5rem)] p-2 items-center justify-center">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-richblack-5 tracking-tight">
           {t("pages.chat.messages")}

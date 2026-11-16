@@ -153,7 +153,7 @@ export default function CourseApproval() {
   return (
     <div className="space-y-8 ">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col md:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-bold text-richblack-5">
             Moderation Portal
