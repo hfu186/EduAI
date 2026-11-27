@@ -3,7 +3,7 @@ const { PineconeStore } = require("@langchain/pinecone");
 const { createEmbeddings, TaskType } = require("../config/embeddings");
 const { getGroqClient, getPineconeIndex } = require("../config/groqSDK");
 const retryWithBackoff = require("../utils/retrywithBackoff");
-const { GROQ_CHAT_MODEL, GROQ_FAST_CHAT_MODEL } = require("../config/ai");
+const { GROQ_CHAT_MODEL } = require("../config/ai");
 
 const TOP_K_RESULTS = 6;
 const MAX_CONTEXT_CHARS = 12000;
@@ -174,7 +174,7 @@ const answerWithRAG = async ({
   ];
 
   const groq = getGroqClient();
-  const model = fast ? GROQ_FAST_CHAT_MODEL : GROQ_CHAT_MODEL;
+  const model = fast ? GROQ_CHAT_MODEL : "gpt-oss-20b";
 
   if (stream) {
     const streamResponse = await withRetry(() =>

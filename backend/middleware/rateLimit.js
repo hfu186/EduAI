@@ -13,7 +13,7 @@ const globalLimiter = rateLimit({
 
 const aiServiceLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
-    max: 20, 
+    max: 500, 
     message: {
         success: false,
         message: "AI quota exceeded for this hour. Please focus on your current lessons and try again later.",

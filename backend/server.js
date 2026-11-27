@@ -28,10 +28,11 @@ const messageRoutes = require("./routes/message");
 const highlightRoutes = require("./routes/highlight");
 const slideAssetAccess = require("./middleware/slideAssetAccess");
 
+app.set("trust proxy", 1);
 app.use(cors());
 app.use(cookieParser());
-app.use("/uploads/slides", slideAssetAccess);
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api/uploads/slides", slideAssetAccess);
+app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
 app.use(
   express.json({
     verify: (req, res, buf) => {
@@ -47,21 +48,21 @@ app.use(
   })
 );
 
-app.use("/chat", chatRoutes);
-app.use("/message", messageRoutes);
-app.use("/auth", userRoutes);
-app.use("/profile", profileRoutes);
-app.use("/payment", paymentRoutes);
-app.use("/submission", submissionRoutes);
-app.use("/section", sectionRoutes);
-app.use("/subsection", subSectionRoutes);
-app.use("/quiz", quizRoutes);
-app.use("/course", courseRoutes);
-app.use("/chatbot", aiServiceLimiter, chatbotRoutes);
-app.use("/admin", adminRoutes);
-app.use("/notifications", notificationRoutes);
-app.use("/highlight", highlightRoutes);
-app.get("/health", (req, res) => {
+app.use("/api/chat", chatRoutes);
+app.use("/api/message", messageRoutes);
+app.use("/api/auth", userRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/payment", paymentRoutes);
+app.use("/api/submission", submissionRoutes);
+app.use("/api/section", sectionRoutes);
+app.use("/api/subsection", subSectionRoutes);
+app.use("/api/quiz", quizRoutes);
+app.use("/api/course", courseRoutes);
+app.use("/api/chatbot", aiServiceLimiter, chatbotRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/highlight", highlightRoutes);
+app.get("/api/health", (req, res) => {
   res.send("LMS Backend is running");
 });
 
