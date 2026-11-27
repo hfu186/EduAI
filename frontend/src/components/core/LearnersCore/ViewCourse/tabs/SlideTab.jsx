@@ -289,7 +289,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
             : slideFile.fileUrl;
           const fullFileUrl = slideFileUrl.startsWith("http")
             ? slideFileUrl
-            : `${"http://localhost:5000"}${encodeURI(
+            : `${"http://localhost:5000/api"}${encodeURI(
                 slideFileUrl.startsWith("/")
                   ? slideFileUrl
                   : `/${slideFileUrl}`,
