@@ -4,3 +4,4 @@ dist/
 build/
 *.log
 /backend/uploads
+/mongo-backup
