@@ -81,7 +81,7 @@ export default function Sidebar() {
         type="button"
         aria-label={openSideMenu ? "Close sidebar" : "Open sidebar"}
         onClick={() => dispatch(setOpenSideMenu(!openSideMenu))}
-        className="fixed left-4 top-4 z-[1100] flex h-10 w-10 items-center justify-center rounded-lg border border-richblack-600 bg-richblack-800 text-richblack-5 shadow-lg transition hover:bg-richblack-700 sm:hidden"
+        className="fixed left-4 top-[calc(var(--navbar-height)+0.75rem)] z-[1100] flex h-10 w-10 items-center justify-center rounded-lg border border-richblack-600 bg-richblack-800 text-richblack-5 shadow-lg transition hover:bg-richblack-700 sm:hidden"
       >
         {openSideMenu ? <IoMdClose size={23} /> : <HiMenuAlt1 size={23} />}
       </button>

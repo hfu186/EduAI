@@ -83,7 +83,7 @@ function App() {
     <div className="w-full min-h-screen bg-richblack-900 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 w-full pt-10">
+      <main className="flex-1 w-full min-w-0 pt-16">
         <AppRoutes />
       </main>
 

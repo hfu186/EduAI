@@ -54,7 +54,7 @@ function AIChatbot({ token, subSectionId }) {
   };
 
   return (
-    <div className="fixed bottom-5 left-5 z-50">
+    <div className="fixed bottom-20 right-2 z-50">
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}

@@ -14,7 +14,7 @@ export default function LocaleSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border border-richblack-600 bg-richblack-800 p-1"
+      className="hidden items-center rounded-full border border-richblack-600 bg-richblack-800 p-1 sm:inline-flex"
       aria-label={t("common.change_language")}
     >
         <button

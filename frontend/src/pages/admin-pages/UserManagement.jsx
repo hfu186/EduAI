@@ -255,7 +255,7 @@ export default function UserManagement() {
   ];
 
   return (
-    <div className="overflow-y-hidden p-4 md:p-8">
+    <div className="p-4 md:p-8">
       <style>{`
         @keyframes um-fade-in { from { opacity: 0 } to { opacity: 1 } }
         @keyframes um-pop-in { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
@@ -265,7 +265,7 @@ export default function UserManagement() {
         .um-slide-in { animation: um-slide-in .3s cubic-bezier(.2,.8,.2,1) both }
       `}</style>
 
-      <div className="h-screen mx-auto space-y-6">
+      <div className="mx-auto space-y-6">
         {/* ===== Title + inline stats ===== */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -314,7 +314,7 @@ export default function UserManagement() {
 
         {/* ===== TAB: USERS ===== */}
         {tab === "users" && (
-          <div className="um-fade-in overflow-hidden rounded-2xl border border-richblack-700 bg-richblack-800">
+          <div className="overflow-y-auto um-fade-in overflow-hidden rounded-2xl border border-richblack-700 bg-richblack-800">
             {/* Toolbar */}
             <div className="flex flex-col gap-3 border-b border-richblack-700 p-4 md:flex-row md:items-center md:justify-between">
               <div className="relative md:w-80">

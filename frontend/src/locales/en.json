@@ -259,7 +259,9 @@
       "otp_placeholder": "-",
       "submit": "Verify Email",
       "resend": "Resend it",
-      "back_to_signup": "Back To Signup"
+      "back_to_signup": "Back To Signup",
+      "success_title": "Email verified successfully",
+      "success_desc": "Redirecting to the login page..."
     },
     "update_password": {
       "title": "Choose new password",

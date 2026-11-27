@@ -208,7 +208,7 @@ export default function PDFViewer({
     <div className="bg-richblack-900">
       {isTrial ? (
         <div className="border-b border-yellow-500/30 bg-yellow-500/10 px-4 py-3 text-center text-sm text-yellow-100">
-          Trial preview: first 3 pages only
+          Trial preview
         </div>
       ) : (
         <div className="sticky top-0 z-50 flex flex-col gap-3 border-b border-richblack-700 bg-richblack-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">

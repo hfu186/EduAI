@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { FiSearch, FiX, FiMessageSquare } from "react-icons/fi";
+import { FiSearch, FiX, FiMessageSquare, FiMenu } from "react-icons/fi";
 import { AiOutlineShoppingCart } from "react-icons/ai";
 import { MdKeyboardArrowDown } from "react-icons/md";
 import LocaleSwitcher from "./LocaleSwitcher";
@@ -31,6 +31,7 @@ const Navbar = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const initData = async () => {
@@ -53,6 +54,10 @@ const Navbar = () => {
       inputRef.current.focus();
     }
   }, [isSearchOpen]);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -125,15 +130,13 @@ const Navbar = () => {
 
   return (
     <nav className="fixed top-0 z-[1000] w-full border-b border-richblack-700/80 bg-richblack-900/95 backdrop-blur-md text-white">
-      <div className="relative flex h-16 w-11/12 max-w-maxContent mx-auto items-center justify-between gap-6">
+      <div className="relative flex h-16 w-full max-w-maxContent mx-auto items-center justify-between gap-2 px-3 sm:w-11/12 sm:gap-6 sm:px-0">
         {/* LOGO */}
         <Link to="/" className="flex-shrink-0">
           <img
             src={EduSpaceLogo}
-            width={180}
-            height={34}
             alt="EduSpace"
-            className="object-contain"
+            className="h-auto w-[112px] object-contain sm:w-[180px]"
           />
         </Link>
 
@@ -189,6 +192,16 @@ const Navbar = () => {
 
         {/* RIGHT ACTIONS */}
         <div className="flex items-center gap-1.5 shrink-0 z-10">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-richblack-100 hover:bg-richblack-800 hover:text-yellow-25 transition-all lg:hidden"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+          </button>
+
           <div className="relative" ref={searchRef}>
             {/* Search Icon Button */}
             <button
@@ -201,7 +214,7 @@ const Navbar = () => {
 
             {/* Search Popup */}
             {isSearchOpen && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-[340px] sm:w-[400px] bg-richblack-800 border border-richblack-700 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute right-0 top-[calc(100%+10px)] w-[calc(100vw-24px)] max-w-[400px] bg-richblack-800 border border-richblack-700 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                 <form onSubmit={handleSearchSubmit} className="relative">
                   <div className="flex items-center gap-2 px-4 py-3 border-b border-richblack-700">
                     <FiSearch
@@ -288,7 +301,7 @@ const Navbar = () => {
 
           {/* Cart (Student) */}
           {user?.accountType === "Student" && (
-            <Link to="/cart" className="relative group">
+            <Link to="/cart" className="relative hidden group sm:inline-flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-full text-richblack-100 group-hover:bg-richblack-800 group-hover:text-yellow-25 transition-all">
                 <AiOutlineShoppingCart className="text-xl" />
               </div>
@@ -303,7 +316,7 @@ const Navbar = () => {
           {/* Chat (Admin / Instructor) */}
           {(user?.accountType === "Admin" ||
             user?.accountType === "Instructor") && (
-            <Link to="/chat" className="relative group">
+            <Link to="/chat" className="relative hidden group sm:inline-flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-full text-richblack-100 group-hover:bg-richblack-800 group-hover:text-yellow-25 transition-all">
                 <FiMessageSquare className="text-xl" />
               </div>
@@ -330,6 +343,33 @@ const Navbar = () => {
           <LocaleSwitcher />
         </div>
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="absolute left-0 right-0 top-16 border-b border-richblack-700 bg-richblack-900 px-4 py-3 shadow-xl lg:hidden">
+          <div className="mx-auto flex max-w-maxContent flex-col">
+            {NavbarLinks.map((link, index) => {
+              const path =
+                link.title === "Category" ? "/all-courses" : link.path;
+              return (
+                <Link
+                  key={index}
+                  to={path}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`rounded-lg px-3 py-3 text-sm transition-colors ${
+                    matchRoute(path)
+                      ? "bg-richblack-800 text-yellow-25"
+                      : "text-richblack-25 hover:bg-richblack-800 hover:text-yellow-25"
+                  }`}
+                >
+                  {link.title === "Category"
+                    ? t("nav.category")
+                    : t(`nav.${link.title.toLowerCase()}`)}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

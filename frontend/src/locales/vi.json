@@ -289,7 +289,9 @@
       "otp_placeholder": "-",
       "submit": "Xác minh email",
       "resend": "Gửi lại",
-      "back_to_signup": "Quay lại đăng ký"
+      "back_to_signup": "Quay lại đăng ký",
+      "success_title": "Xác thực thành công",
+      "success_desc": "Đang chuyển đến trang đăng nhập..."
     },
     "update_password": {
       "title": "Chọn mật khẩu mới",

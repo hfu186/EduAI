@@ -6,9 +6,22 @@
 
 html,
 body {
+  width: 100%;
+  max-width: 100%;
   overflow-x: hidden;
   scroll-behavior: smooth;
   font-family: 'Inter', sans-serif !important;
+}
+
+:root {
+  --navbar-height: 4rem;
+}
+
+#root {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 * {
@@ -232,5 +245,138 @@ body {
 .react-pdf__Page__canvas {
   background: white !important;
   filter: none !important;
+}
+
+/* Shared mobile layout rules */
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+input,
+textarea,
+select,
+button {
+  max-width: 100%;
+}
+
+table {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 14px;
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  section,
+  article,
+  aside,
+  form {
+    min-width: 0;
+  }
+
+  nav > div {
+    width: calc(100% - 1.5rem) !important;
+    gap: 0.35rem !important;
+  }
+
+  nav img[alt="EduSpace"] {
+    width: 118px;
+  }
+
+  nav [aria-label="Search"] {
+    width: 2.25rem;
+  }
+
+  nav .absolute.right-0.top-\[calc\(100\%\+10px\)\] {
+    position: fixed;
+    top: calc(var(--navbar-height) + 0.5rem);
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+  }
+
+  .footer,
+  footer {
+    width: 100%;
+  }
+
+  .mx-auto.w-11\/12,
+  .w-11\/12 {
+    width: calc(100% - 1.5rem);
+  }
+
+  h1 {
+    overflow-wrap: anywhere;
+  }
+
+  h2,
+  h3,
+  p,
+  a,
+  span {
+    overflow-wrap: break-word;
+  }
+
+  pre,
+  code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-responsive-table],
+  .responsive-table,
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .react-pdf__Page,
+  .react-pdf__Page__canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .footer > div,
+  footer > div {
+    margin-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 380px) {
+  nav [aria-label="common.change_language"],
+  nav [aria-label="Change language"] {
+    display: none;
+  }
+
+  nav img[alt="EduSpace"] {
+    width: 104px;
+  }
+
+  nav .right-actions,
+  nav button {
+    gap: 0.25rem;
+  }
 }
 
