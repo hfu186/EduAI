@@ -5,3 +5,6 @@ build/
 *.log
 /backend/uploads
 /mongo-backup
+/loadtest
+backend/dump-chunk.js
+backend/Dockerfile
