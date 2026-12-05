@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+Dockerfile
+.dockerignore
+dum[-chunk.js
+nginx.conf
+
 
 # Editor directories and files
 .vscode/*
