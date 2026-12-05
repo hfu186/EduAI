@@ -5,7 +5,7 @@ const { getGroqClient, getPineconeIndex } = require("../config/groqSDK");
 const retryWithBackoff = require("../utils/retrywithBackoff");
 const { GROQ_CHAT_MODEL } = require("../config/ai");
 
-const TOP_K_RESULTS = 6;
+const TOP_K_RESULTS = 5;
 const MAX_CONTEXT_CHARS = 12000;
 const MAX_HISTORY_TURNS = 6;
 

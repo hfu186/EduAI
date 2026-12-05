@@ -602,6 +602,7 @@
       "conversations": "{{count}} cuộc trò chuyện",
       "search_placeholder": "Tìm cuộc trò chuyện...",
       "no_results": "Không tìm thấy kết quả",
+      "deleted": "Cuộc trò chuyện đã bị xóa", 
       "no_conversations": "Chưa có cuộc trò chuyện nào",
       "confirm_delete": "Bạn có chắc chắn muốn xóa cuộc trò chuyện này không?",
       "delete":"Xóa",

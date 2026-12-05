@@ -39,24 +39,52 @@ export default function CourseApproval() {
     fetchCourses();
   }, [token]);
 
-  const renderSubSectionLink = (sub) => {
-    const baseUrl = APP_URL;
+  const viewSlide = async (slide) => {
+    const pdfWindow = window.open("", "_blank");
+    if (!pdfWindow) {
+      toast.error("Allow pop-ups to view this slide.");
+      return;
+    }
 
+    try {
+      const baseUrl = APP_URL.replace(/\/+$/, "");
+      const filePath = slide.fileUrl.startsWith("/")
+        ? slide.fileUrl
+        : `/${slide.fileUrl}`;
+      const response = await fetch(`${baseUrl}${filePath}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.message || `Could not load slide (${response.status}).`);
+      }
+
+      const objectUrl = URL.createObjectURL(await response.blob());
+      pdfWindow.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    } catch (error) {
+      pdfWindow.close();
+      toast.error(error.message || "Could not load this slide.");
+      console.error("Slide preview failed:", error);
+    }
+  };
+
+  const renderSubSectionLink = (sub) => {
     return (
       <div className="mt-3 space-y-2 border-t border-richblack-700/50 pt-3">
         {sub.type === "slide" && sub.slides?.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {sub.slides.map((slide, i) => (
-              <a
+              <button
                 key={i}
-                href={`${baseUrl}${slide.fileUrl}`}
-                target="_blank"
-                rel="noreferrer"
+                type="button"
+                onClick={() => viewSlide(slide)}
                 className="flex items-center gap-2 px-3 py-1.5 bg-richblack-900 border border-blue-500/30 rounded-lg text-[11px] text-blue-200 hover:bg-blue-900/40 transition-all"
               >
                 <FaFilePowerpoint /> {slide.fileName || "View Presentation"}
                 <FaExternalLinkAlt className="ml-1 size-2.5" />
-              </a>
+              </button>
             ))}
           </div>
         )}
@@ -90,7 +118,7 @@ export default function CourseApproval() {
             </p>
             {sub.assignment.fileUrl && (
               <a
-                href={`${baseUrl}${sub.assignment.fileUrl}`}
+                href={`${APP_URL}${sub.assignment.fileUrl}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-900/20 border border-pink-500/30 rounded-lg text-[11px] text-pink-200 hover:bg-pink-900/40 transition-all"

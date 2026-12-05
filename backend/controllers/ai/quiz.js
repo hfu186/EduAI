@@ -770,42 +770,7 @@ const { generateQuizJSON } = require("../../services/quiz.service");
     }
   };
 
-  exports.askAIChatbot = async (req, res) => {
-    try {
-      const { subSectionId, question, history = [] } = req.body;
-
-      if (!subSectionId || !question) {
-        return res.status(400).json({
-          success: false,
-          message: "Missing required fields: subSectionId, question.",
-        });
-      }
-
-      const { answer, matches } = await answerWithRAG({
-        namespace: subSectionId,
-        question,
-        history,
-        fast: true, // chatbot is called often -> use the cheaper/faster 20B model on free tier
-      });
-
-      return res.status(200).json({
-        success: true,
-        data: {
-          answer,
-          sources: matches.map((m, i) => ({
-            index: i,
-            preview: (m.pageContent || "").slice(0, 160),
-          })),
-        },
-      });
-    } catch (error) {
-      console.error("ASK_AI_CHATBOT_ERROR:", error.message);
-      return res.status(500).json({
-        success: false,
-        message: "Failed to answer the question.",
-      });
-    }
-  };
+  
 
   /**
    * POST /api/chat/ask-stream

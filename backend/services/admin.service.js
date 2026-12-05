@@ -8,7 +8,7 @@ const Orders = require("../models/order");
 const courseApprovalEmail = require("../mail/templates/courseApproval");
 const { courseStatusTemplate } = require("../mail/templates/reviewCourse");
 const { createNotification } = require("../utils/notification");
-
+const mailSender = require("../utils/mailSender");
 const createError = (statusCode, message) => {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -20,6 +20,11 @@ const ensureInstructorProfile = async (user, requestDetails) => {
     return;
   }
 
+  const requestedCertificateUrls = (requestDetails.documents || [])
+    .filter((document) => /\.(jpe?g|png|webp)$/i.test(document.name || document.url || ""))
+    .map((document) => document.url)
+    .filter(Boolean);
+
   let profile = null;
   if (user.additionalDetails) {
     profile = await Profile.findById(user.additionalDetails);
@@ -29,12 +34,16 @@ const ensureInstructorProfile = async (user, requestDetails) => {
     profile = await Profile.create({
       qualifications: requestDetails.qualifications || "",
       experience: requestDetails.experience || "",
+      certificates: requestedCertificateUrls,
     });
     user.additionalDetails = profile._id;
     await user.save();
   } else {
     profile.qualifications = requestDetails.qualifications || profile.qualifications;
     profile.experience = requestDetails.experience || profile.experience;
+    profile.certificates = [
+      ...new Set([...(profile.certificates || []), ...requestedCertificateUrls]),
+    ];
     await profile.save();
   }
 };
@@ -74,6 +83,8 @@ const deleteUser = async ({ userId }) => {
   }
 
   await Promise.all([
+    Course.deleteMany({ instructor: userId }),
+    Profile.deleteMany({ _id: user.additionalDetails }),
     Enrollment.deleteMany({ userId }),
     CourseProgress.deleteMany({ userId }),
     User.findByIdAndDelete(userId),
@@ -230,7 +241,7 @@ const reviewInstructorRequest = async ({ userId, decision }) => {
 
     await ensureInstructorProfile(user, user.instructorRequestDetails);
 
-    await mailSender(
+    mailSender(
       user.email,
       "Instructor request approved",
       `Congratulations ${user.firstName}! Your request to become an instructor has been approved.`
@@ -239,7 +250,7 @@ const reviewInstructorRequest = async ({ userId, decision }) => {
     user.instructorRequestStatus = "rejected";
     await user.save();
 
-    await mailSender(
+    mailSender(
       user.email,
       "Instructor request rejected",
       `Hello ${user.firstName}, your request to become an instructor was not approved.`

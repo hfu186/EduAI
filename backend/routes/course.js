@@ -28,10 +28,10 @@
   router.get("/getAverageRating", getAverageRating);
   router.get("/categoryPageDetails/:categoryId", getCategoryPageDetails);
   router.post("/", auth, isInstructor, createCourse);
-  router.post("/editCourse", auth, isInstructor, editCourse);
   router.get("/instructor", auth, isInstructor, getInstructorCourses);
   router.patch("/publish/:courseId", auth, isInstructor, publishCourse);
   router.delete("/:courseId", auth, isInstructor, deleteCourse); 
+  router.put("/editCourse", auth, isInstructor, editCourse);
   router.put("/:courseId", auth, isInstructor, updateCourse);
   router.post("/createRating", auth, createRating);
   router.post("/updateCourseProgress", auth, updateCourseProgress);

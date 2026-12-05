@@ -601,6 +601,7 @@
     "chat": {
       "messages": "Messages",
       "conversations": "{{count}} conversations",
+      "deteled": "Deleted conversation successfully",
       "search_placeholder": "Search conversations...",
       "no_results": "No results found",
       "no_conversations": "No conversations yet",

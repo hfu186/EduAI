@@ -40,7 +40,7 @@ app.use(
     },
   })
 );
-app.use("/api", globalLimiter);
+// app.use("/api", globalLimiter);
 app.use(
   fileUpload({
     useTempFiles: true,

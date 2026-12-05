@@ -36,7 +36,7 @@ export default function SubmitForReview() {
     const formData = new FormData()
     formData.append("courseId", course._id)
 
-    await apiConnector("POST", "/course/editCourse", formData, {
+    await apiConnector("PUT", "/course/editCourse", formData, {
       Authorization: `Bearer ${token}`,
     })
   }
@@ -51,28 +51,32 @@ export default function SubmitForReview() {
   }
 
   const handleCourseSubmit = async () => {
-    setLoading(true)
-    try {
-      await saveCourseContent()
+  setLoading(true);
 
-      if (isAlreadyApproved) {
-        toast.success("Course updated successfully")
-      } else if (readyForReview) {
-        await submitForAdminReview()
-        toast.success("Course submitted for admin review successfully")
-      } else {
-        toast.success("Saved as Draft")
-      }
-
-      goToMyCourses()
-    } catch (error) {
-      console.error("SUBMIT ERROR:", error)
-      console.error("SERVER RESPONSE:", error?.response?.data)
-      console.error("STATUS CODE:", error?.response?.status)
-      toast.error(error?.response?.data?.message || "Failed to update course")
+  try {
+    await saveCourseContent();
+    if (isAlreadyApproved) {
+      toast.success("Course updated successfully");
+    } else if (readyForReview) {
+      await submitForAdminReview();
+      toast.success("Course submitted for admin review successfully");
+    } else {
+      toast.success("Saved as Draft");
     }
-    setLoading(false)
+
+    goToMyCourses();
+  } catch (error) {
+    console.error("SUBMIT ERROR:", error);
+    console.error("SERVER RESPONSE:", error?.response?.data);
+    console.error("STATUS CODE:", error?.response?.status);
+    console.error("REQUEST URL:", error?.config?.url);
+    console.error("BASE URL:", error?.config?.baseURL);
+
+    toast.error(error?.response?.data?.message || "Failed to update course");
+  } finally {
+    setLoading(false);
   }
+};
 
   return (
     <div className="space-y-5 rounded-xl border border-richblack-700 bg-richblack-800 p-5 md:p-6">

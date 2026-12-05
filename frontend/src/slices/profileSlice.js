@@ -1,20 +1,24 @@
-import { createSlice } from "@reduxjs/toolkit"
+
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-    user: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null,
+    user: localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user"))
+        : null,
     loading: false,
 };
 
 const profileSlice = createSlice({
     name: "profile",
-    initialState: initialState,
+    initialState,
     reducers: {
-        setUser(state, value) {
-            state.user = value.payload;
+        setUser(state, action) {
+            state.user = action.payload;
+            localStorage.setItem("user", JSON.stringify(action.payload));
         },
-        setLoading(state, value) {
-            state.loading = value.payload
-        }
+        setLoading(state, action) {
+            state.loading = action.payload;
+        },
     },
 });
 

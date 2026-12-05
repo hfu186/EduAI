@@ -30,10 +30,13 @@ export default function Sidebar() {
   const [confirmationModal, setConfirmationModal] = useState(null);
 
   const isMobile = screenSize <= 640;
-
+useEffect(() => {
+  console.log("SIDEBAR USER:", user);
+  console.log("SIDEBAR ACCOUNT TYPE:", user?.accountType);
+}, [user]);
   useEffect(() => {
     const handleResize = () => {
-      dispatch(setScreenSize(window.innerWidth));
+      dispatch(setScreenSize(window.innerWidth)); 
     };
 
     handleResize();

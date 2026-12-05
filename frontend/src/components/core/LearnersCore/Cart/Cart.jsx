@@ -100,7 +100,7 @@ export default function Cart() {
               </p>
 
               <button
-                onClick={() => navigate("/catalog")}
+                onClick={() => navigate("/all-courses")}
                 className="mt-6 rounded-lg bg-yellow-50 px-6 py-3 font-semibold text-richblack-900 transition hover:bg-yellow-100"
               >
                 {t("cart.explore_courses")}

@@ -62,7 +62,7 @@ const ChatItem = ({
   });
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="h-screen overflow-hidden rounded-2xl">
       <div
         className="absolute inset-y-0 right-0 flex items-center justify-center bg-red-600 transition-opacity"
         style={{

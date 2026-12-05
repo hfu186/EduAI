@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
+import { setUser } from "../../../slices/profileSlice";
 import {
   HiOutlineCloudUpload,
   HiOutlineDocumentText,
@@ -31,6 +33,7 @@ export default function InstructorRequest() {
   const { user } = useSelector((state) => state.profile);
   const { token } = useSelector((state) => state.auth);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -42,7 +45,7 @@ export default function InstructorRequest() {
     experience: "",
   });
   const [errors, setErrors] = useState({});
-
+  const [accountType, setAccountType] = useState(user?.accountType || null);
   const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -64,12 +67,22 @@ export default function InstructorRequest() {
           null,
           {
             Authorization: `Bearer ${token}`,
-          }
+          },
         );
 
         if (response?.data?.success) {
-          const status = response.data.data?.instructorRequestStatus || null;
-          setRequestStatus(status);
+          const userData = response.data.data;
+
+          setRequestStatus(userData.instructorRequestStatus || null);
+          setAccountType(userData.accountType);
+
+          dispatch(
+            setUser({
+              ...user,
+              ...userData,
+            }),
+          );
+         
         }
       } catch (error) {
         console.log("GET_INSTRUCTOR_REQUEST_STATUS_ERROR...", error);
@@ -92,27 +105,27 @@ export default function InstructorRequest() {
     if (!selected.length) return;
 
     const tooBig = selected.find(
-      (file) => file.size > MAX_FILE_SIZE_MB * 1024 * 1024
+      (file) => file.size > MAX_FILE_SIZE_MB * 1024 * 1024,
     );
     if (tooBig) {
       setFileError(
         t("pages.instructor_request.errors.file_too_large", {
           name: tooBig.name,
           size: MAX_FILE_SIZE_MB,
-        })
+        }),
       );
       return;
     }
 
     const invalidType = selected.find(
       (file) =>
-        !ACCEPTED_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext))
+        !ACCEPTED_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext)),
     );
     if (invalidType) {
       setFileError(
         t("pages.instructor_request.errors.invalid_file_type", {
           name: invalidType.name,
-        })
+        }),
       );
       return;
     }
@@ -121,7 +134,7 @@ export default function InstructorRequest() {
       const merged = [...prev];
       selected.forEach((file) => {
         const exists = merged.some(
-          (f) => f.name === file.name && f.size === file.size
+          (f) => f.name === file.name && f.size === file.size,
         );
         if (!exists) merged.push(file);
       });
@@ -195,13 +208,13 @@ export default function InstructorRequest() {
         "POST",
         profileEndpoints.REQUEST_INSTRUCTOR_API,
         payload,
-        { Authorization: `Bearer ${token}` }
+        { Authorization: `Bearer ${token}` },
       );
 
       if (!response?.data?.success) {
         throw new Error(
           response?.data?.message ||
-            t("pages.instructor_request.errors.submit_failed")
+            t("pages.instructor_request.errors.submit_failed"),
         );
       }
 
@@ -209,7 +222,7 @@ export default function InstructorRequest() {
       navigate("/dashboard/my-profile");
     } catch (error) {
       toast.error(
-        error.message || t("pages.instructor_request.errors.submit_error")
+        error.message || t("pages.instructor_request.errors.submit_error"),
       );
     } finally {
       setLoading(false);
@@ -272,8 +285,8 @@ export default function InstructorRequest() {
                       s.state === "done"
                         ? "border-yellow-50 bg-yellow-50 text-richblack-900"
                         : s.state === "current"
-                        ? "border-yellow-50 bg-richblack-800 text-yellow-50"
-                        : "border-richblack-600 bg-richblack-800 text-richblack-500"
+                          ? "border-yellow-50 bg-richblack-800 text-yellow-50"
+                          : "border-richblack-600 bg-richblack-800 text-richblack-500"
                     }`}
                   >
                     {s.state === "done" ? (
@@ -426,7 +439,7 @@ export default function InstructorRequest() {
                     rows={3}
                     className={`${inputBase} ${inputOk} resize-none`}
                     placeholder={t(
-                      "pages.instructor_request.qualifications_placeholder"
+                      "pages.instructor_request.qualifications_placeholder",
                     )}
                   />
                 </Field>
@@ -438,7 +451,7 @@ export default function InstructorRequest() {
                     rows={3}
                     className={`${inputBase} ${inputOk} resize-none`}
                     placeholder={t(
-                      "pages.instructor_request.experience_placeholder"
+                      "pages.instructor_request.experience_placeholder",
                     )}
                   />
                 </Field>
@@ -464,8 +477,8 @@ export default function InstructorRequest() {
                   isDragging
                     ? "border-yellow-50 bg-yellow-50/5"
                     : fileError
-                    ? "border-pink-500/60 bg-pink-500/5"
-                    : "border-richblack-600 hover:border-yellow-50/50"
+                      ? "border-pink-500/60 bg-pink-500/5"
+                      : "border-richblack-600 hover:border-yellow-50/50"
                 }`}
               >
                 <span

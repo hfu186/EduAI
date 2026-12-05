@@ -534,8 +534,7 @@ export default function UserManagement() {
             onClick={() => setSelectedUserId(null)}
           />
 
-          {/* top-10 + bottom-0 (không dùng h-full) để footer không bị tràn */}
-          <aside className="um-slide-in absolute bottom-0 right-0 top-10 flex w-full max-w-md flex-col border-l border-richblack-700 bg-richblack-800 shadow-2xl">
+          <aside className="um-slide-in absolute bottom-0 right-0 top-0 flex w-full max-w-md flex-col border-l border-richblack-700 bg-richblack-800 shadow-2xl">
             {/* Thanh màu theo role + header */}
             <div
               className={`h-1.5 shrink-0 bg-gradient-to-r ${
@@ -543,7 +542,7 @@ export default function UserManagement() {
               }`}
             />
 
-            <div className="flex shrink-0 items-start gap-4 border-b border-richblack-700 p-5">
+            <div className="flex shrink-0 items-start gap-2 border-b border-richblack-700 p-2">
               <Avatar
                 key={getAvatar(selectedUser) || selectedUser._id}
                 src={getAvatar(selectedUser)}
@@ -555,7 +554,7 @@ export default function UserManagement() {
                 size="xl"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-lg font-bold text-richblack-5">
+                <h3 className="truncate text-md font-bold text-richblack-5">
                   {selectedUser.firstName} {selectedUser.lastName}
                 </h3>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-richblack-300">
@@ -946,7 +945,7 @@ function Avatar({ src, initials, role, size = "md" }) {
 function StatTile({ value, label }) {
   return (
     <div className="rounded-xl border border-richblack-700 bg-gradient-to-br from-richblack-900 to-richblack-800 p-4">
-      <p className="text-2xl font-bold text-yellow-50">{value}</p>
+      <p className="text-lg font-bold text-yellow-50">{value}</p>
       <p className="mt-1 text-xs text-richblack-400">{label}</p>
     </div>
   );

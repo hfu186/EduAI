@@ -227,7 +227,7 @@ export default function AdminAnalytics() {
             />
             <StatCard
               label={t("pages.admin.analytics.kpi.avg_order_value")}
-              value={`₫${Math.round(avgOrder).toLocaleString()}`}
+              value={`${Math.round(avgOrder).toLocaleString()}Đ`}
               icon="🎯"
               accent="#67E8F9"
               sub={t("pages.admin.analytics.kpi.per_transaction")}

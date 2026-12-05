@@ -10,6 +10,28 @@ const { convertSecondsToDuration } = require('../../utils/secToDuration')
 const { createNotification } = require('../../utils/notification')
 const RatingAndReview = require('../../models/ratingAndReview')
 
+const syncRequestCertificatesToProfile = async (user) => {
+  if (!user?.additionalDetails) return null;
+
+  const profile = await Profile.findById(user.additionalDetails._id || user.additionalDetails);
+  if (!profile) return null;
+
+  const requestUrls = (user.instructorRequestDetails?.documents || [])
+    .filter((document) => /\.(jpe?g|png|webp)$/i.test(document.name || document.url || ''))
+    .map((document) => document.url)
+    .filter(Boolean);
+
+  const certificates = [...new Set([...(profile.certificates || []), ...requestUrls])];
+  if (certificates.length !== (profile.certificates || []).length) {
+    profile.certificates = certificates;
+    await profile.save();
+  }
+  if (user.additionalDetails && typeof user.additionalDetails === 'object') {
+    user.additionalDetails.certificates = profile.certificates;
+  }
+  return profile;
+};
+
 exports.updateProfile = async (req, res) => {
   try {
     const {
@@ -274,7 +296,7 @@ exports.  requestInstructor = async (req, res) => {
         type: 'course_approved',
         title: 'New instructor request',
         message: `${user.firstName} ${user.lastName} wants to become an instructor.`,
-        link: '/admin/manage-instructors',
+        link: '/admin/manage-users',
       });
     }
 
@@ -305,6 +327,10 @@ exports.getUserDetails = async (req, res) => {
     const userId = req.user.id;
     console.log('id - ', userId);
    const userDetails = await User.findById(userId).populate('additionalDetails').exec();
+    await syncRequestCertificatesToProfile(userDetails);
+    if (userDetails) {
+      await userDetails.populate('additionalDetails');
+    }
     res.status(200).json({
       success: true,
       data: userDetails,
@@ -479,6 +505,10 @@ exports.getAllInstructors = async (req, res) => {
       .select("-password -token -resetPasswordToken -resetPasswordExpires")
       .lean();
 
+    await Promise.all(
+      allInstructors.map((instructor) => syncRequestCertificatesToProfile(instructor))
+    );
+
     const instructorIds = allInstructors.map(
       (instructor) => instructor._id
     );
@@ -529,6 +559,8 @@ exports.getInstructorPublicProfile = async (req, res) => {
         message: "Instructor not found",
       });
     }
+
+    await syncRequestCertificatesToProfile(instructorDetails);
 
     const instructCourses = await Course.find({
       instructor: instructorId,

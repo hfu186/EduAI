@@ -94,10 +94,6 @@ exports.deleteChat = async (req, res) => {
     const { chatId } = req.params;
     const userId = String(req.user.id);
 
-    if (!mongoose.isValidObjectId(chatId)) {
-      return res.status(400).json({ success: false, message: "Invalid id" });
-    }
-
     const chat = await Chat.findOneAndUpdate(
       { _id: chatId, $or: [{ student: userId }, { instructor: userId }] },
       { $addToSet: { deletedBy: userId } },

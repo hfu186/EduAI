@@ -87,7 +87,6 @@ const ChatWindow = () => {
     };
   }, [chatId, dispatch, token, user?._id]);
 
- 
   useEffect(() => {
     const el = messagesContainerRef.current;
     if (el) {
@@ -135,7 +134,7 @@ const ChatWindow = () => {
 
     setUploading(true);
     try {
-      const result = await uploadChatFile(chatId, file, token);
+      const result = uploadChatFile(chatId, file, token);
       if (!result) {
         console.error("Upload failed");
       }
@@ -150,7 +149,7 @@ const ChatWindow = () => {
   if (loading) {
     return (
       <div
-        className="flex w-full flex-col overflow-hidden bg-richblack-900"
+        className="flex w-full flex-col bg-richblack-900"
         style={{ height: `calc(100dvh - ${NAVBAR_HEIGHT})` }}
       >
         <div className="flex shrink-0 items-center gap-3 p-4 border-b border-richblack-700">
@@ -187,11 +186,9 @@ const ChatWindow = () => {
   }
 
   return (
-    <div
-      className="flex w-full h-[calc(100vh-5rem)] flex-col bg-richblack-900 pt-2" 
-    >
+    <div className="flex w-full h-[calc(100vh-5rem)] flex-col bg-richblack-900">
       {/* ===== HEADER ===== */}
-      <div className="shrink-0 flex items-center gap-3 px-4 py-2 border-b border-richblack-700 bg-richblack-900">
+      <div className="shrink-0 flex items-center gap-3 px-2 py-1.5 border-b border-richblack-700 bg-richblack-900">
         <button
           onClick={() => navigate("/chat")}
           className="p-2 -ml-2 rounded-full hover:bg-richblack-800 transition-colors"
@@ -220,7 +217,6 @@ const ChatWindow = () => {
         </div>
       </div>
 
-     
       <div
         ref={messagesContainerRef}
         className="flex-1  overflow-y-auto overscroll-contain px-2 py-2 space-y-5"

@@ -24,17 +24,21 @@ function App() {
     const socket = getSocket() || initSocket(token);
 
     const handleNewMessage = (msg) => {
-      const isMine = String(msg.sender?._id || msg.sender) === String(user?._id);
+      const isMine =
+        String(msg.sender?._id || msg.sender) === String(user?._id);
       if (isMine) return;
 
       const chatId = String(msg.chat);
       const currentPath = window.location.pathname;
-      const isChatOpen = currentPath.includes(`/chat/${chatId}`) || currentPath === "/chat";
+      const isChatOpen =
+        currentPath.includes(`/chat/${chatId}`) || currentPath === "/chat";
 
       dispatch(incrementUnread({ chatId }));
 
       if (!isChatOpen) {
-        toast.success(`You received a new message${msg?.sender?.firstName ? ` from ${msg.sender.firstName}` : ""}`);
+        toast.success(
+          `You received a new message${msg?.sender?.firstName ? ` from ${msg.sender.firstName}` : ""}`,
+        );
       }
     };
 
@@ -78,15 +82,25 @@ function App() {
     window.addEventListener("scroll", handleArrow);
     return () => window.removeEventListener("scroll", handleArrow);
   }, []);
+  const isChatPage = location.pathname.startsWith("/chat");
 
   return (
-    <div className="w-full min-h-screen bg-richblack-900 flex flex-col">
+    <div
+      className={`w-full bg-richblack-900 flex flex-col ${
+        isChatPage ? "h-screen overflow-hidden" : "min-h-screen"
+      }`}
+    >
       <Navbar />
 
-      <main className="flex-1 w-full min-w-0 pt-16">
+      <main
+        className={`flex-1 w-full min-w-0 pt-16 ${
+          isChatPage ? "min-h-0 overflow-hidden" : ""
+        }`}
+      >
         <AppRoutes />
       </main>
 
+      {/* Scroll to top button */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         className={`bg-yellow-25 hover:bg-yellow-50 hover:scale-110 p-3 text-lg text-black rounded-2xl fixed right-3 z-10 duration-500 ease-in-out ${

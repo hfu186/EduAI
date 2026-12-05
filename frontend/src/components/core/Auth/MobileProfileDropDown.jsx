@@ -32,12 +32,11 @@ export default function MobileProfileDropDown() {
     } catch (error) {
       console.log("Could not fetch the category list = ", error);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
     fetchSublinks();
-  }, []);
+  });
 
   return (
     <button className="relative sm:hidden" onClick={() => setOpen(true)}>

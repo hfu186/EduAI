@@ -49,8 +49,8 @@ export default function DeleteAccount() {
               className="w-fit italic text-pink-300  "
               onClick={() => check &&
                 setConfirmationModal({
-                  text1: "Are you sure ?",
-                  text2: "Delete my account...!",
+                  text1: "Do you want to delete your account?",
+                  text2: "Delete my account!",
                   btn1Text: "Delete",
                   btn2Text: "Cancel",
                   btn1Handler: () => dispatch(deleteProfile(token, navigate)),

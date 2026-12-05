@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateCompletedLectures } from "@/slices/viewCourseSlice";
-import { apiConnector, axiosInstance } from "@/services/apiConnector";
+import { apiConnector } from "@/services/apiConnector";
 import { courseEndpoints } from "@/services/apis";
 import { generateAIQuiz } from "@/services/operations/courseDetailsAPI";
 import { toast } from "react-hot-toast";
@@ -100,11 +100,16 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
 
   const downloadSlide = async (url, fileName) => {
     try {
-      const response = await axiosInstance.get(url, {
+      const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
-        responseType: "blob",
       });
-      const objectUrl = URL.createObjectURL(response.data);
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(
+          body?.message || `Could not download PDF (${response.status}).`,
+        );
+      }
+      const objectUrl = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = objectUrl;
       link.download = fileName || "course-slide.pdf";
@@ -114,7 +119,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Could not download this slide.",
+        error.message || "Could not download this slide.",
       );
       console.error("Slide download failed:", error);
     }
@@ -263,38 +268,33 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
   return (
     <div
       ref={scrollContainerRef}
-      className="flex flex-col gap-y-8 pdf-isolate overflow-y-auto  custom-scrollbar"
+      className="flex flex-col gap-y-8 pdf-isolate"
       style={{ scrollBehavior: "smooth" }}
     >
       {slides.map((section) =>
         section.slides?.map((slideFile, index) => {
           if (!slideFile?.fileUrl) return null;
 
-        //   const slideFileUrl = isTrial
-        //   ? `/course/${courseId}/preview/${subSectionId}`
-        //   : slideFile.fileUrl;
+          //   const slideFileUrl = isTrial
+          //   ? `/course/${courseId}/preview/${subSectionId}`
+          //   : slideFile.fileUrl;
 
-        // const fullFileUrl = slideFileUrl.startsWith("http")
-        //   ? slideFileUrl
-        //   : `${slideFileUrl.startsWith("/api/")
-        //       ? ""
-        //       : ""
-        //     }${encodeURI(
-        //       slideFileUrl.startsWith("/")
-        //         ? slideFileUrl
-        //         : `/${slideFileUrl}`
-        //     )}`;
-   const slideFileUrl = isTrial
+          // const fullFileUrl = slideFileUrl.startsWith("http")
+          //   ? slideFileUrl
+          //   : `${slideFileUrl.startsWith("/api/")
+          //       ? ""
+          //       : ""
+          //     }${encodeURI(
+          //       slideFileUrl.startsWith("/")
+          //         ? slideFileUrl
+          //         : `/${slideFileUrl}`
+          //     )}`;
+          const slideFileUrl = isTrial
             ? `/course/${courseId}/preview/${subSectionId}`
             : slideFile.fileUrl;
           const fullFileUrl = slideFileUrl.startsWith("http")
             ? slideFileUrl
-            : `${"http://localhost:5000/api"}${encodeURI(
-                slideFileUrl.startsWith("/")
-                  ? slideFileUrl
-                  : `/${slideFileUrl}`,
-              )}`;
-
+            : `/api${slideFileUrl.startsWith("/") ? slideFileUrl : `/${slideFileUrl}`}`;
           return (
             <div key={slideFile._id || index} className="w-full">
               <div className="flex justify-between items-center  ">
@@ -309,7 +309,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
                 )}
               </div>
 
-              <div className="bg-richblack-800 rounded-lg border border-richblack-700 shadow-2xl">
+              <div className="relative w-full bg-richblack-800 rounded-lg border border-richblack-700 shadow-2xl">
                 <PDFViewer
                   pdfUrl={fullFileUrl}
                   subSectionId={subSectionId}

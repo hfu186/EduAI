@@ -1,7 +1,8 @@
 const jwt = require("jsonwebtoken");
 require('dotenv').config();
+const User = require("../models/user");
 
-exports.auth = (req, res, next) => {
+exports.auth = async (req, res, next) => {
     try {
         const token =
             req.body?.token ||
@@ -16,9 +17,10 @@ exports.auth = (req, res, next) => {
             });
         }
 
+        let decoded;
+
         try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            req.user = decoded;
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
         } catch (error) {
             if (error.name === "TokenExpiredError") {
                 return res.status(401).json({
@@ -34,15 +36,33 @@ exports.auth = (req, res, next) => {
                     code: "INVALID_TOKEN",
                     message: "Invalid authentication token"
                 });
-            }                
+            }
+
+            throw error;
+        }
+
+        const user = await User.findById(decoded.id)
+            .select("_id email accountType status");
+
+        if (!user) {
             return res.status(401).json({
                 success: false,
-                code: "AUTHENTICATION_FAILED",
-                message: "Authentication failed"
+                code: "USER_NOT_FOUND",
+                message: "User does not exist"
             });
         }
 
+        if (user.status === "suspended") {
+            return res.status(403).json({
+                success: false,
+                code: "ACCOUNT_SUSPENDED",
+                message: "This account has been suspended."
+            });
+        }
+
+        req.user = user;
         next();
+
     } catch (error) {
         console.error("Error while token validating:", error);
 
@@ -56,7 +76,7 @@ exports.auth = (req, res, next) => {
 exports.isStudent = (req, res, next) => {
     try {
         if (req.user?.accountType != 'Student') {
-            return res.status(401).json({
+            return res.status(403).json({
                 success: false,
                 messgae: 'This Page is protected only for student'
             })
@@ -77,7 +97,7 @@ exports.isStudent = (req, res, next) => {
 exports.isInstructor = (req, res, next) => {
     try {
         if (req.user?.accountType != 'Instructor') {
-            return res.status(401).json({
+            return res.status(403).json({
                 success: false,
                 messgae: 'This Page is protected only for Instructor'
             })
@@ -98,7 +118,7 @@ exports.isAdmin = (req, res, next) => {
     try {
         // console.log('User data -> ', req.user)
         if (req.user.accountType != 'Admin') {
-            return res.status(401).json({
+            return res.status(403).json({
                 success: false,
                 messgae: 'This Page is protected only for Admin'
             })

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { MdDeleteOutline, MdHighlight, MdOutlineInfo } from "react-icons/md";
+import { MdDeleteOutline, MdHighlight } from "react-icons/md";
 import { toast } from "react-hot-toast";
 import { apiConnector } from "@/services/apiConnector";
 import { courseEndpoints } from "@/services/apis";
@@ -109,10 +109,11 @@ export default function PDFViewer({
             if (right <= left || bottom <= top) return null;
 
             return {
-              left: left - pageBox.left,
-              top: top - pageBox.top,
-              width: right - left,
-              height: bottom - top,
+              left: (left - pageBox.left) / pageBox.width,
+              top: (top - pageBox.top) / pageBox.height,
+              width: (right - left) / pageBox.width,
+              height: (bottom - top) / pageBox.height,
+              unit: "percent",
             };
           })
           .filter(Boolean);
@@ -211,32 +212,30 @@ export default function PDFViewer({
           Trial preview
         </div>
       ) : (
-        <div className="sticky top-0 z-50 flex flex-col gap-3 border-b border-richblack-700 bg-richblack-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm text-richblack-300">
-            <MdOutlineInfo className="text-lg text-yellow-50" />
-            Select text on the slide, then click Highlight.
+        <>
+          <div className="fixed right-6 top-50 z-[100]">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={addHighlight}
+                disabled={!pendingHighlight || isSaving}
+                className="inline-flex min-h-[40px] items-center gap-2 bg-yellow-50 px-4 py-2 text-sm font-bold text-richblack-900 transition-all hover:bg-yellow-25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <MdHighlight className="text-lg" />
+                {isSaving ? "Saving..." : "Highlight"}
+              </button>
+              <button
+                type="button"
+                onClick={clearHighlights}
+                disabled={highlights.length === 0}
+                className="inline-flex min-h-[40px] items-center gap-2 border border-richblack-600 bg-richblack-800 px-4 py-2 text-sm font-semibold text-richblack-100 transition-all hover:border-pink-200 hover:text-pink-200 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <MdDeleteOutline className="text-lg" />
+                Clear 
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={addHighlight}
-              disabled={!pendingHighlight || isSaving}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-yellow-50 px-4 py-2 text-sm font-bold text-richblack-900 transition-all hover:bg-yellow-25 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <MdHighlight className="text-lg" />
-              {isSaving ? "Saving..." : "Highlight"}
-            </button>
-            <button
-              type="button"
-              onClick={clearHighlights}
-              disabled={highlights.length === 0}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-richblack-600 bg-richblack-800 px-4 py-2 text-sm font-semibold text-richblack-100 transition-all hover:border-pink-200 hover:text-pink-200 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <MdDeleteOutline className="text-lg" />
-              Clear highlights
-            </button>
-          </div>
-        </div>
+        </>
       )}
 
       <div
@@ -283,10 +282,18 @@ export default function PDFViewer({
                       title="Click to remove"
                       className="absolute rounded-[2px] pointer-events-auto cursor-pointer "
                       style={{
-                        left: rect.left,
-                        top: rect.top,
-                        width: rect.width,
-                        height: rect.height,
+                        left: rect.unit === "percent"
+                          ? `${rect.left * 100}%`
+                          : rect.left,
+                        top: rect.unit === "percent"
+                          ? `${rect.top * 100}%`
+                          : rect.top,
+                        width: rect.unit === "percent"
+                          ? `${rect.width * 100}%`
+                          : rect.width,
+                        height: rect.unit === "percent"
+                          ? `${rect.height * 100}%`
+                          : rect.height,
                         backgroundColor: "rgba(255, 214, 10, 0.35)",
                         mixBlendMode: "multiply",
                       }}

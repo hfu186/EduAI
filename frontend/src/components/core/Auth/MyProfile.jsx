@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { RiEditBoxLine } from "react-icons/ri";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { IoClose } from "react-icons/io5";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { dateFormatter } from "../../../utils/dateFormatter";
 import Img from "./../../common/Img";
+import { getUserDetails } from "../../../services/operations/profileAPI";
 
 
 function Card({ className = "", children }) {
@@ -118,6 +119,8 @@ function MarqueeRow({ text, direction = "left", repeat = 6 }) {
 export default function MyProfile() {
   const { t } = useTranslation();
   const { user } = useSelector((state) => state.profile);
+  const { token } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [previewImage, setPreviewImage] = useState(null);
 
@@ -125,7 +128,10 @@ export default function MyProfile() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    if (token) {
+      dispatch(getUserDetails(token, navigate));
+    }
+  }, [dispatch, navigate, token]);
 
   useEffect(() => {
     if (!previewImage) return;

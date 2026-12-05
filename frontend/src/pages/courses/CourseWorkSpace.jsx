@@ -234,7 +234,7 @@ function CourseWorkspace() {
         setActiveGroup={setActiveGroup}
         isTrial={isTrial}
       />
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 p-6">
         {currentItem ? (
           <div className="mt-4 mx-auto">
             {isTrial && (
@@ -243,11 +243,11 @@ function CourseWorkspace() {
                 available. Enroll to access all course materials.
               </div>
             )}
-            <div className="mb-6 border-b border-richblack-700 pb-4">
+            {/* <div className="mb-6 border-b border-richblack-700 pb-4">
               <p className="text-yellow-50 text-xs font-bold uppercase tracking-widest">
                 {currentItem.sectionName}
               </p>
-            </div>
+            </div> */}
             {currentItem.type === "slide" && (
               <SlideTab
                 slides={[currentItem]}

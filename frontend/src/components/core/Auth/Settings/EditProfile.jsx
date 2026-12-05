@@ -163,7 +163,7 @@ export default function EditProfile() {
           formData.append("certificateImages", file)
         })
       }
-    await dispatch(updateProfile(token, formData))
+      dispatch(updateProfile(token, formData))
       navigate("/dashboard/my-profile")
     } catch (error) {
       console.log("ERROR MESSAGE - ", error.message)
@@ -317,7 +317,7 @@ export default function EditProfile() {
             </FormField>
           </div>
 
-          <div className="border-t border-richblack-700 px-6 py-6 sm:px-8">
+          <div className="border-t border-richblack-700 scale-95 px-6 py-6 sm:px-8">
             <div className="mb-4 flex items-baseline justify-between">
               <h3 className="text-sm text-richblack-400">Certificate photos</h3>
               <span className="text-xs text-richblack-500">

@@ -14,6 +14,7 @@ const highlightSchema = new mongoose.Schema({
           top: Number,
           width: Number,
           height: Number,
+          unit: { type: String, enum: ["pixel", "percent"], default: "pixel" },
         },
       ],
     },

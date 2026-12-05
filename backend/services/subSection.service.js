@@ -20,14 +20,16 @@ const parseJsonSafe = (data) => {
   }
 };
 
-const getUpdatedCourse = async (courseId) => {
-  return Course.findById(courseId).populate({
-    path: "courseContent",
-    populate: {
-      path: "subSection",
-    },
-  });
-};
+const getUpdatedCourse = async (courseId) =>
+  Course.findById(courseId)
+    .populate({
+      path: "courseContent",
+      populate: {
+        path: "subSection",
+        select: "title type description slides aiMetadata",
+      },
+    })
+    .lean();
 
 const createSubSection = async ({
   sectionId,
@@ -44,6 +46,7 @@ const createSubSection = async ({
       "Title, type, and courseId are required"
     );
   }
+  const t0 = Date.now();
 
   const subSectionData = {
     title,
@@ -177,6 +180,7 @@ const createSubSection = async ({
     subSection: newSubSection,
     course: updatedCourse,
   };
+  console.log("createSubSection returned after", Date.now() - t0, "ms");
 };
 
 const updateSubSection = async ({
