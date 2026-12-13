@@ -4,12 +4,8 @@ const Course = require("../../models/course");
 
 exports.createChat = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = String(req.user.id);
     const { instructorId, courseId } = req.body;
-
-    if (!instructorId) {
-      return res.status(400).json({ success: false, message: "Missing instructorId" });
-    }
 
     let studentId, actualInstructorId;
     if (req.user.accountType === "Instructor") {
@@ -19,13 +15,18 @@ exports.createChat = async (req, res) => {
         return res.status(400).json({ success: false, message: "Missing studentId" });
       }
     } else {
+      if (!instructorId) {
+        return res.status(400).json({ success: false, message: "Missing instructorId" });
+      }
       studentId = userId;
       actualInstructorId = instructorId;
     }
 
     let chat = await Chat.findOne({ student: studentId, instructor: actualInstructorId });
 
-    if (!chat) {
+    if (chat) {
+      await Chat.updateOne({ _id: chat._id }, { $pull: { deletedBy: userId } });
+    } else {
       chat = await Chat.create({
         student: studentId,
         instructor: actualInstructorId,
@@ -43,9 +44,9 @@ exports.createChat = async (req, res) => {
 exports.getMyChats = async (req, res) => {
   try {
     const userId = req.user.id;
-
     const chats = await Chat.find({
       $or: [{ student: userId }, { instructor: userId }],
+      deletedBy: { $ne: userId },
     })
       .populate("student", "firstName lastName image")
       .populate("instructor", "firstName lastName image")
@@ -53,7 +54,18 @@ exports.getMyChats = async (req, res) => {
       .populate("lastMessage")
       .sort({ updatedAt: -1 });
 
-    return res.status(200).json({ success: true, data: chats });
+    const data = chats.map((chat) => {
+      const cleared = chat.clearedAt?.get(String(userId));
+      const obj = chat.toObject();
+      if (cleared && obj.lastMessage && new Date(obj.lastMessage.createdAt) <= cleared) {
+        obj.lastMessage = null;
+      }
+      delete obj.clearedAt;
+      delete obj.deletedBy;
+      return obj;
+    });
+
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ success: false, message: "Failed to fetch chats" });
@@ -88,27 +100,26 @@ exports.getChatById = async (req, res) => {
     return res.status(500).json({ success: false, message: "Failed to fetch chat" });
   }
 };
-
 exports.deleteChat = async (req, res) => {
   try {
     const { chatId } = req.params;
     const userId = String(req.user.id);
 
-    const chat = await Chat.findOneAndUpdate(
-      { _id: chatId, $or: [{ student: userId }, { instructor: userId }] },
-      { $addToSet: { deletedBy: userId } },
-      { new: true }
-    );
-    if (!chat) {
-      return res.status(404).json({ success: false, message: "Not found" });
-    }
+    const chat = await Chat.findOne({
+      _id: chatId,
+      $or: [{ student: userId }, { instructor: userId }],
+    });
+    if (!chat) return res.status(404).json({ success: false, message: "Not found" });
 
     const deleted = new Set(chat.deletedBy.map(String));
+    deleted.add(userId);
+    chat.deletedBy = [...deleted];
+    chat.clearedAt.set(userId, new Date());
+    await chat.save();
     if (deleted.has(String(chat.student)) && deleted.has(String(chat.instructor))) {
       await Message.deleteMany({ chat: chatId });
       await chat.deleteOne();
     }
-
     return res.status(200).json({ success: true, message: "Deleted successfully" });
   } catch (err) {
     console.error(err);

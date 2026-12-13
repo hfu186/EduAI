@@ -81,12 +81,12 @@ export const getChatById = async (chatId, token) => {
   }
 };
 
-export const deleteChat = async (chatId, token) => {
+export const deleteChat = async (chatId,userId, token) => {
   try {
     const response = await apiConnector(
       "DELETE",
       `${DELETE_CHAT_API}/${chatId}`,
-      null,
+      { userId },
       { Authorization: `Bearer ${token}` }
     );
     return response.data.success;

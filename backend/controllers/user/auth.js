@@ -78,7 +78,7 @@ exports.signup = async (req, res) => {
         }
 
         const recentOtp = await OTP.findOne({ email }).sort({ createdAt: -1 }).limit(1);
-      
+
         if (!recentOtp || recentOtp.length == 0) {
             return res.status(400).json({
                 success: false,
@@ -142,20 +142,11 @@ exports.login = async (req, res) => {
                 message: 'You are not registered with us'
             });
         }
-
-        if (user.status === 'suspended') {
-            return res.status(403).json({
-                success: false,
-                message: 'This account has been suspended. Please contact support.'
-            });
-        }
-
-
         if (await bcrypt.compare(password, user.password)) {
             const payload = {
                 email: user.email,
                 id: user._id,
-                accountType: user.accountType 
+                accountType: user.accountType
             };
 
             const token = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -164,11 +155,11 @@ exports.login = async (req, res) => {
 
             user = user.toObject();
             user.token = token;
-            user.password = undefined; 
+            user.password = undefined;
 
 
             const cookieOptions = {
-                expires: new Date(Date.now() +  24 * 60 * 60 * 1000), // 3 days
+                expires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 3 days
                 httpOnly: true
             }
 

@@ -325,7 +325,6 @@ exports.getInstructorRequestStatus = async (req, res) => {
 exports.getUserDetails = async (req, res) => {
   try {
     const userId = req.user.id;
-    console.log('id - ', userId);
    const userDetails = await User.findById(userId).populate('additionalDetails').exec();
     await syncRequestCertificatesToProfile(userDetails);
     if (userDetails) {
@@ -347,8 +346,6 @@ exports.getUserDetails = async (req, res) => {
     })
   }
 }
-
-
 
 exports.updateUserProfileImage = async (req, res) => {
   try {

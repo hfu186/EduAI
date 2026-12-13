@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { updateCompletedLectures } from "@/slices/viewCourseSlice";
 import { apiConnector } from "@/services/apiConnector";
 import { courseEndpoints } from "@/services/apis";
@@ -10,6 +11,7 @@ import { MdAutoAwesome, MdClose, MdFlag, MdSend } from "react-icons/md";
 import PDFViewer from "./pdfViewer";
 
 const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const scrollContainerRef = useRef(null);
   const { token } = useSelector((state) => state.auth);
@@ -17,6 +19,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
   const [isMarking, setIsMarking] = useState(false);
   const userId = useSelector((state) => state.profile.user?.id);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showQuestionCountDialog, setShowQuestionCountDialog] = useState(false);
   const [aiQuiz, setAiQuiz] = useState(null);
   const [activeQuizVersion, setActiveQuizVersion] = useState(null);
   const [quizAnswers, setQuizAnswers] = useState({});
@@ -118,15 +121,14 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
-      toast.error(
-        error.message || "Could not download this slide.",
-      );
+      toast.error(error.message || "Could not download this slide.");
       console.error("Slide download failed:", error);
     }
   };
 
-  const handleGenerateAIQuiz = async () => {
+  const handleGenerateAIQuiz = async (questionCount) => {
     if (isTrial) return;
+    setShowQuestionCountDialog(false);
     setIsGenerating(true);
     setAiQuiz(null);
     setQuizAnswers({});
@@ -136,7 +138,11 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
     setReportedQuestions([]);
 
     try {
-      const generatedQuiz = await generateAIQuiz(subSectionId, 10, token);
+      const generatedQuiz = await generateAIQuiz(
+        subSectionId,
+        questionCount,
+        token,
+      );
       if (generatedQuiz?.questions?.length > 0) {
         setAiQuiz(generatedQuiz.questions);
         setActiveQuizVersion(generatedQuiz.version);
@@ -343,7 +349,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
                       </button>
 
                       <button
-                        onClick={handleGenerateAIQuiz}
+                        onClick={() => setShowQuestionCountDialog(true)}
                         disabled={isGenerating}
                         className="group flex items-center gap-2 bg-gradient-to-r from-blue-600 to-caribbeangreen-600 text-white px-6 py-2 rounded-md font-bold hover:scale-105 transition-all disabled:opacity-50 shadow-lg"
                       >
@@ -356,8 +362,8 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
                           }
                         />
                         {isGenerating
-                          ? "AI is generating..."
-                          : "Practice with AI Quiz"}
+                          ? t("aiQuiz.generating")
+                          : t("aiQuiz.practice_with_ai")}
                       </button>
                     </div>
                   </>
@@ -438,7 +444,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
                             Try Again
                           </button>
                           <button
-                            onClick={handleGenerateAIQuiz}
+                            onClick={() => setShowQuestionCountDialog(true)}
                             disabled={isGenerating}
                             className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:scale-105 transition-all disabled:opacity-50"
                           >
@@ -446,7 +452,7 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
                               size={16}
                               className={isGenerating ? "animate-spin" : ""}
                             />
-                            New Quiz
+                            {t("aiQuiz.new_quiz")}
                           </button>
                         </div>
                         {showAnswerReview && (
@@ -692,6 +698,64 @@ const SlideTab = ({ slides = [], courseId, subSectionId, isTrial = false }) => {
         >
           Review last AI quiz
         </button>
+      )}
+      {showQuestionCountDialog && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowQuestionCountDialog(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-quiz-count-title"
+            className="w-full max-w-md rounded-2xl border border-richblack-600 bg-richblack-800 p-6 shadow-2xl"
+          >
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="ai-quiz-count-title"
+                  className="text-xl font-bold text-white"
+                >
+                  {t("aiQuiz.choose_question_count")}
+                </h2>
+                <p className="mt-2 text-sm text-richblack-300">
+                  {t("aiQuiz.question_count_prompt")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQuestionCountDialog(false)}
+                aria-label={t("aiQuiz.cancel")}
+                className="rounded-lg p-1 text-richblack-300 transition-colors hover:bg-richblack-700 hover:text-white"
+              >
+                <MdClose size={20} />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {[3, 5, 10].map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => handleGenerateAIQuiz(count)}
+                  className="rounded-xl border border-richblack-600 bg-richblack-900 px-3 py-4 font-semibold text-white transition-colors hover:border-yellow-50 hover:bg-richblack-700"
+                >
+                  {t("aiQuiz.question_count_option", { count })}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowQuestionCountDialog(false)}
+              className="mt-5 w-full rounded-lg px-4 py-2 text-sm font-medium text-richblack-200 transition-colors hover:bg-richblack-700"
+            >
+              {t("aiQuiz.cancel")}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

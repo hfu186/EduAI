@@ -5,13 +5,11 @@ import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
 import { sidebarLinks } from "../../../../data/dashboard-links";
 import { logout } from "../../../services/operations/authAPI";
 import ConfirmationModal from "../../common/ConfirmationModal";
 import SidebarLink from "./SidebarLink";
 import Loading from "../../common/Loading";
-
 import { setOpenSideMenu, setScreenSize } from "../../../slices/sidebarSlice";
 
 export default function Sidebar() {
@@ -22,21 +20,15 @@ export default function Sidebar() {
   const { loading: authLoading } = useSelector((state) => state.auth);
 
   const { openSideMenu, screenSize } = useSelector((state) => state.sidebar);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
-
   const [confirmationModal, setConfirmationModal] = useState(null);
-
   const isMobile = screenSize <= 640;
-useEffect(() => {
-  console.log("SIDEBAR USER:", user);
-  console.log("SIDEBAR ACCOUNT TYPE:", user?.accountType);
-}, [user]);
+  useEffect(() => {}, [user]);
   useEffect(() => {
     const handleResize = () => {
-      dispatch(setScreenSize(window.innerWidth)); 
+      dispatch(setScreenSize(window.innerWidth));
     };
 
     handleResize();
@@ -100,33 +92,18 @@ useEffect(() => {
       {/* Sidebar */}
       {openSideMenu && (
         <aside
-  className={`
-    fixed left-0 top-[var(--navbar-height)] z-[999]
-    flex h-[calc(100dvh-var(--navbar-height))] w-[260px]
-    flex-col border-r border-richblack-700
-    bg-richblack-900 shadow-xl
-    sm:sticky sm:top-[var(--navbar-height)]
-    sm:h-[calc(100dvh-var(--navbar-height))]
-    sm:shadow-none
-    ${isMobile ? "translate-x-0" : ""}
-  `}
->
-          {/* Brand */}
-          {/* <div className="mt-4 flex h-[76px] items-center gap-3 border-b border-richblack-700 px-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-50 text-lg font-bold text-richblack-900">
-              E
-            </div>
-
-            <div>
-              <h2 className="text-lg font-bold tracking-wide text-richblack-5">
-                EduSpace
-              </h2>
-              <p className="text-xs text-richblack-400">Learning Management</p>
-            </div>
-          </div> */}
-
+          className={`
+          fixed left-0 
+          flex  w-[260px]
+          flex-col border-r border-richblack-700
+          bg-richblack-900 shadow-xl
+          sm:sticky sm:top-[var(--navbar-height)]
+          sm:shadow-none
+          ${isMobile ? "translate-x-0" : ""}
+        `}
+        >
           {/* User information */}
-          <div className="mx-4 mt-8 flex items-center gap-3 rounded-xl bg-richblack-800 p-3">
+          <div className="mx-3 mt-2 flex items-center gap-3 rounded-xl bg-richblack-800 p-3">
             <img
               src={user?.image}
               alt="User avatar"
@@ -188,21 +165,21 @@ useEffect(() => {
                 iconName="VscSettingsGear"
                 setOpenSenu={handleCloseSidebar}
               />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="group mt-1 flex w-full items-center gap-2 rounded-lg px-8 py-3 text-sm font-medium text-richblack-300 transition-all duration-200 hover:bg-pink-900/20 hover:text-pink-200"
-              >
-                <VscSignOut className="text-xl transition-transform group-hover:-translate-x-1" />
-                <span>{t("sidebar.logout")}</span>
-              </button>
-
-              <p className="mt-4 mb-3 px-4 text-[11px] text-richblack-600">
-                © {new Date().getFullYear()} EduSpace
-              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="group mt-1 flex w-full items-center gap-2 rounded-lg px-8 py-3 text-sm font-medium text-richblack-300 transition-all duration-200 hover:bg-pink-900/20 hover:text-pink-200"
+            >
+              <VscSignOut className="text-xl transition-transform group-hover:-translate-x-1" />
+              <span>{t("sidebar.logout")}</span>
+            </button>
+
+            <p className="mt-4 mb-3 px-4 text-[11px] text-richblack-600">
+              © {new Date().getFullYear()} EduSpace
+            </p>
+          </div>
         </aside>
       )}
 

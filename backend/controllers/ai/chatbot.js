@@ -6,8 +6,8 @@ const { hasSubSectionCourseAccess } = require("../../utils/courseAccess");
 const { createEmbeddings, TaskType } = require("../../config/embeddings");
 
 const CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-20b";
-const TOP_K_RESULTS = 5;
-const MIN_SCORE = Number(process.env.RAG_MIN_SCORE ?? 0.3);
+const TOP_K_RESULTS = 3;
+const MIN_SCORE = Number(process.env.RAG_MIN_SCORE ?? 0.6);
 
 let groqClient = null;
 let pineconeIndex = null;

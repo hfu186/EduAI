@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-hot-toast";
 import Navbar from "./components/common/Layout/Navbar";
 import { HiArrowNarrowUp } from "react-icons/hi";
 import AppRoutes from "./routes/AppRoutes";
@@ -30,15 +29,10 @@ function App() {
 
       const chatId = String(msg.chat);
       const currentPath = window.location.pathname;
-      const isChatOpen =
-        currentPath.includes(`/chat/${chatId}`) || currentPath === "/chat";
-
-      dispatch(incrementUnread({ chatId }));
+      const isChatOpen = currentPath === `/chat/${chatId}`;
 
       if (!isChatOpen) {
-        toast.success(
-          `You received a new message${msg?.sender?.firstName ? ` from ${msg.sender.firstName}` : ""}`,
-        );
+        dispatch(incrementUnread({ chatId }));
       }
     };
 

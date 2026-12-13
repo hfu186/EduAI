@@ -114,7 +114,6 @@ function AppRoutes() {
           </OpenRoute>
         }
       />
-
       <Route
         element={
           <ProtectedRoute>

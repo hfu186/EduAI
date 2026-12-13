@@ -7,6 +7,7 @@ const chatSchema = new mongoose.Schema(
     course: { type: mongoose.Schema.Types.ObjectId, ref: "Course", required: false }, 
     lastMessage: { type: mongoose.Schema.Types.ObjectId, ref: "Message" },
     deletedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    clearedAt: { type: Map, of: Date, default: {} },
   },
   { timestamps: true }
 );

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,11 +9,14 @@ import { BsChatDots, BsSearch, BsTrash } from "react-icons/bs";
 import { clearChatUnread } from "../../slices/messageSlice";
 import { toast } from "react-hot-toast";
 import useAlertDialog from "../../hooks/useAlertDialog";
+import { getSocket, initSocket } from "../../services/socket";
+
+const DELETE_WIDTH = 96;
+
 const ChatItem = ({
   chat,
   other,
   unreadCount,
-  hasMessage,
   formatTime,
   onDelete,
   onOpenChat,
@@ -23,16 +26,12 @@ const ChatItem = ({
   const [offset, setOffset] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
 
-  const DELETE_WIDTH = 96;
-
   const handlers = useSwipeable({
     onSwiping: (e) => {
       if (e.dir === "Left") {
-        const newOffset = Math.min(Math.abs(e.deltaX), DELETE_WIDTH);
-        setOffset(newOffset);
+        setOffset(Math.min(Math.abs(e.deltaX), DELETE_WIDTH));
       } else if (e.dir === "Right" && isOpen) {
-        const newOffset = Math.max(DELETE_WIDTH - Math.abs(e.deltaX), 0);
-        setOffset(newOffset);
+        setOffset(Math.max(DELETE_WIDTH - Math.abs(e.deltaX), 0));
       }
     },
     onSwipedLeft: (e) => {
@@ -61,13 +60,23 @@ const ChatItem = ({
     delta: 10,
   });
 
+  const last = chat.lastMessage;
+  let preview = t("pages.chat.start_conversation");
+  if (last?.content) {
+    preview = last.content;
+  } else if (last?.messageType === "image") {
+    preview = t("pages.chat.sent_image", "Đã gửi một hình ảnh");
+  } else if (last?.messageType === "file") {
+    preview = t("pages.chat.sent_file", "Đã gửi một tệp");
+  }
+
   return (
-    <div className="h-screen overflow-hidden rounded-2xl">
+    <div className="relative overflow-hidden rounded-2xl">
       <div
         className="absolute inset-y-0 right-0 flex items-center justify-center bg-red-600 transition-opacity"
         style={{
           width: DELETE_WIDTH,
-          opacity: offset > 0 ? 1 : 0, 
+          opacity: offset > 0 ? 1 : 0,
         }}
       >
         <button
@@ -80,7 +89,7 @@ const ChatItem = ({
         >
           <BsTrash className="text-xl text-yellow-100" />
           <span className="text-xs font-medium text-red-100">
-            {isDeleting ? "..." : t("pages.chat.delete") || "Xóa"}
+            {isDeleting ? "..." : t("pages.chat.delete", "Xóa")}
           </span>
         </button>
       </div>
@@ -89,8 +98,8 @@ const ChatItem = ({
         {...handlers}
         className={`group relative z-10 flex items-center gap-4 p-4 cursor-pointer border transition-transform duration-150 ease-out ${
           unreadCount > 0
-            ? "bg-blue-950 border-red-500/40 shadow-lg shadow-black/20" // bỏ /50
-            : "bg-richblack-800 border-transparent hover:bg-richblack-700 hover:border-richblack-600 hover:shadow-lg hover:shadow-black/20" // bỏ /40
+            ? "bg-yellow border-red shadow-lg shadow-black/20"
+            : "bg-richblack-800 border-transparent hover:bg-richblack-700 hover:border-richblack-600 hover:shadow-lg hover:shadow-black/20"
         }`}
         style={{
           transform: `translateX(-${offset}px)`,
@@ -105,62 +114,83 @@ const ChatItem = ({
             alt={`${other.firstName} ${other.lastName}`}
             className="w-14 h-14 rounded-full object-cover ring-2 ring-richblack-700 group-hover:ring-yellow-50/40 transition-all duration-200"
           />
-          {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white shadow-lg">
-              {unreadCount > 9 ? "9+" : unreadCount}
-            </span>
-          )}
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-3 mb-1">
+          <div className="flex items-center justify-between gap-3">
             <h3
-              className={`truncate font-semibold transition-colors ${
+              className={`truncate transition-colors ${
                 unreadCount > 0
-                  ? "text-white"
-                  : "text-richblack-5 group-hover:text-yellow-50"
+                  ? "font-bold text-white"
+                  : "font-semibold text-richblack-5 group-hover:text-yellow-50"
               }`}
             >
               {other.firstName} {other.lastName}
             </h3>
-            {chat.lastMessage?.createdAt && (
-              <span className="text-xs text-richblack-500 whitespace-nowrap">
-                {formatTime(chat.lastMessage.createdAt)}
+            {last?.createdAt && (
+              <span
+                className={`shrink-0 whitespace-nowrap text-xs ${
+                  unreadCount > 0
+                    ? "font-semibold text-yellow-50"
+                    : "text-richblack-500"
+                }`}
+              >
+                {formatTime(last.createdAt)}
               </span>
             )}
           </div>
 
-          <p
-            className={`truncate text-sm ${
-              unreadCount > 0
-                ? "font-semibold text-white"
-                : hasMessage
-                ? "text-richblack-300"
-                : "text-richblack-500 italic"
-            }`}
-          >
-            {hasMessage
-              ? chat.lastMessage.content
-              : t("pages.chat.start_conversation")}
-          </p>
+          <div className="mt-0.5 flex items-center justify-between gap-3">
+            <p
+              className={`truncate text-sm ${
+                unreadCount > 0
+                  ? "font-semibold text-richblack-5"
+                  : "text-richblack-400"
+              }`}
+            >
+              {preview}
+            </p>
+            {unreadCount > 0 && (
+              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-500 px-1.5 text-[11px] font-bold text-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
+
 const ChatList = () => {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const chatsRef = useRef([]);
 
   const { token } = useSelector((state) => state.auth);
   const { user } = useSelector((state) => state.profile);
   const { unreadChats = {} } = useSelector((state) => state.messages);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const confirm = useAlertDialog();
+
+  const locale = i18n.language?.startsWith("vi") ? "vi-VN" : "en-US";
+
+  useEffect(() => {
+    chatsRef.current = chats;
+  }, [chats]);
+
+  const reloadChats = useCallback(async () => {
+    try {
+      const res = await getMyChats(token);
+      setChats(res || []);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [token]);
 
   useEffect(() => {
     if (!token) return;
@@ -180,6 +210,37 @@ const ChatList = () => {
     fetchChats();
   }, [token]);
 
+  useEffect(() => {
+    if (!token) return;
+
+    const socket = getSocket() || initSocket(token);
+
+    const handleNewMessage = (message) => {
+      const chatId = String(message.chat);
+      const exists = chatsRef.current.some((c) => String(c._id) === chatId);
+
+      if (!exists) {
+        reloadChats();
+        return;
+      }
+
+      setChats((prev) => {
+        const index = prev.findIndex((c) => String(c._id) === chatId);
+        if (index === -1) return prev;
+        return [
+          { ...prev[index], lastMessage: message },
+          ...prev.filter((c) => String(c._id) !== chatId),
+        ];
+      });
+    };
+
+    socket.on("newMessage", handleNewMessage);
+
+    return () => {
+      socket.off("newMessage", handleNewMessage);
+    };
+  }, [token, reloadChats]);
+
   const getOtherPerson = (chat) => {
     if (!user?._id) return null;
     return String(chat.student?._id) === String(user._id)
@@ -190,19 +251,19 @@ const ChatList = () => {
   const formatTime = (dateString) => {
     if (!dateString) return "";
     const date = new Date(dateString);
-    const now = new Date();
-    const diff = (now - date) / 1000;
+    const diff = (new Date() - date) / 1000;
 
     if (diff < 60) return t("pages.chat.just_now");
-    if (diff < 3600) return `${Math.floor(diff / 60)} ${t("pages.chat.minutes")}`;
+    if (diff < 3600)
+      return `${Math.floor(diff / 60)} ${t("pages.chat.minutes")}`;
     if (diff < 86400)
-      return date.toLocaleTimeString("vi-VN", {
+      return date.toLocaleTimeString(locale, {
         hour: "2-digit",
         minute: "2-digit",
       });
     if (diff < 604800)
-      return date.toLocaleDateString("vi-VN", { weekday: "short" });
-    return date.toLocaleDateString("vi-VN", {
+      return date.toLocaleDateString(locale, { weekday: "short" });
+    return date.toLocaleDateString(locale, {
       day: "2-digit",
       month: "2-digit",
     });
@@ -217,11 +278,11 @@ const ChatList = () => {
 
   const handleDeleteChat = async (chatId) => {
     const confirmed = await confirm({
-      title: t("pages.chat.confirm_delete") || "Xóa cuộc trò chuyện?",
-      description:
-        t("pages.chat.confirm_delete") ||
-        "Bạn có chắc muốn xóa cuộc trò chuyện này?",
-      confirmText: t("pages.chat.delete") || "Xóa",
+      title: t("pages.chat.confirm_delete_title", "Xóa cuộc trò chuyện?"),
+      description: t(
+        "pages.chat.confirm_delete_desc",
+        ),
+      confirmText: t("pages.chat.delete", "Xóa"),
       isDestructive: true,
     });
 
@@ -229,13 +290,15 @@ const ChatList = () => {
 
     try {
       setDeletingId(chatId);
-      await deleteChat(chatId, token);
+      await deleteChat(chatId, user._id, token);
       setChats((prev) => prev.filter((c) => c._id !== chatId));
       dispatch(clearChatUnread(chatId));
-      toast.success(t("pages.chat.deleted") || "Đã xóa cuộc trò chuyện.");
+      toast.success(t("pages.chat.deleted", "Đã xóa cuộc trò chuyện."));
     } catch (error) {
       console.error("Delete chat failed:", error);
-      toast.error(t("pages.chat.delete_failed") || "Xóa thất bại. Vui lòng thử lại.");
+      toast.error(
+        t("pages.chat.delete_failed", "Xóa thất bại. Vui lòng thử lại."),
+      );
     } finally {
       setDeletingId(null);
     }
@@ -243,7 +306,7 @@ const ChatList = () => {
 
   if (loading) {
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-8">
+      <div className="w-full max-w-2xl mx-auto px-4 ">
         <div className="h-8 w-40 bg-richblack-700 rounded-lg mb-8 animate-pulse" />
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -264,15 +327,14 @@ const ChatList = () => {
   }
 
   return (
-    <div className="mt-8 min-h-[calc(100vh-5rem)] p-2 items-center justify-center">
+    <div className="p-2 items-center justify-center">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-richblack-5 tracking-tight">
           {t("pages.chat.messages")}
         </h1>
-
       </div>
 
-      <div className="relative mb-6">
+      <div className="relative mb-4">
         <BsSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-richblack-400 text-lg" />
         <input
           type="text"
@@ -305,16 +367,12 @@ const ChatList = () => {
             const other = getOtherPerson(chat);
             if (!other) return null;
 
-            const hasMessage = !!chat.lastMessage?.content;
-            const unreadCount = unreadChats?.[chat._id] || 0;
-
             return (
               <ChatItem
                 key={chat._id}
                 chat={chat}
                 other={other}
-                unreadCount={unreadCount}
-                hasMessage={hasMessage}
+                unreadCount={unreadChats?.[chat._id] || 0}
                 formatTime={formatTime}
                 isDeleting={deletingId === chat._id}
                 t={t}

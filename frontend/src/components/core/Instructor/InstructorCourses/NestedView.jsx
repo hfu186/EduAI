@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RxDropdownMenu } from "react-icons/rx";
@@ -9,7 +10,6 @@ import {
   MdSlideshow,
   MdAssignment,
 } from "react-icons/md";
-import { FaPlus } from "react-icons/fa";
 import { BiSolidDownArrow } from "react-icons/bi";
 
 import {

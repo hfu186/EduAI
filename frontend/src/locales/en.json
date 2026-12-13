@@ -125,7 +125,7 @@
     "admin_panel": "Admin Panel",
     "my_courses_instructor": "My Courses",
     "analytics": "Analytics",
-    "category_management": "Category Management",
+    "category_management": "Cat. Management",
     "instructor_management": "Instructor Management",
     "user_management": "User Management",
     "settings": "Settings",
@@ -134,6 +134,15 @@
     "quiz_reports": "Quiz Report",
     "logout_confirm": "Are you sure?",
     "logout_message": "You will be logged out of your account."
+  },
+  "aiQuiz": {
+    "practice_with_ai": "Practice with AI Quiz",
+    "generating": "AI is generating...",
+    "new_quiz": "New Quiz",
+    "choose_question_count": "Choose quiz length",
+    "question_count_prompt": "How many questions would you like in this AI quiz?",
+    "question_count_option": "{{count}} questions",
+    "cancel": "Cancel"
   },
   "pages": {
     "home": {
@@ -599,6 +608,7 @@
       "no_bio": "No bio provided"
     },
     "chat": {
+      "deleted": "Conversation deleted successfully",
       "messages": "Messages",
       "conversations": "{{count}} conversations",
       "deteled": "Deleted conversation successfully",

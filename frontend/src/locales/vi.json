@@ -135,6 +135,15 @@
       "empty": "Chưa có thông báo"
     }
   },
+  "aiQuiz": {
+    "practice_with_ai": "Luyện tập với Quiz AI",
+    "generating": "AI đang tạo quiz...",
+    "new_quiz": "Quiz mới",
+    "choose_question_count": "Chọn số câu hỏi",
+    "question_count_prompt": "Bạn muốn bài quiz AI này có bao nhiêu câu hỏi?",
+    "question_count_option": "{{count}} câu hỏi",
+    "cancel": "Hủy"
+  },
   "pages": {
     "learning_dashboard": {
       "title": "Bảng điều khiển học tập",

@@ -17,11 +17,10 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-[#000814] text-richblack-5">
+    <div className="flex w-full bg-[#000814] text-richblack-5">
       <Sidebar />
-
       <main className="min-w-0 flex-1 overflow-x-clip">
-        <div className="mx-auto min-h-full w-11/12 max-w-[1400px] py-6">
+        <div className="mx-auto min-h-full w-11/12 max-w-[1400px] py-4">
           <Outlet />
         </div>
       </main>

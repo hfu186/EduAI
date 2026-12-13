@@ -21,6 +21,9 @@ const Navbar = () => {
   const { t } = useTranslation();
   const { user } = useSelector((state) => state.profile);
   const { totalItems } = useSelector((state) => state.cart);
+  const { unreadCount: unreadChatCount = 0 } = useSelector(
+    (state) => state.messages,
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -313,13 +316,17 @@ const Navbar = () => {
             </Link>
           )}
 
-          {/* Chat (Admin / Instructor) */}
-          {(user?.accountType === "Admin" ||
-            user?.accountType === "Instructor") && (
+          {/* Chat */}
+          {token && (
             <Link to="/chat" className="relative hidden group sm:inline-flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-full text-richblack-100 group-hover:bg-richblack-800 group-hover:text-yellow-25 transition-all">
                 <FiMessageSquare className="text-xl" />
               </div>
+              {unreadChatCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-yellow-500 px-1 text-[10px] font-bold text-white ring-2 ring-richblack-900">
+                  {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                </span>
+              )}
             </Link>
           )}
 
