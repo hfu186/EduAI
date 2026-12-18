@@ -1,102 +1,130 @@
-# EduSpace - Intelligent Learning Management System
+# EduSpace – Learning Management System
 
-**EduSpace** is a next-generation Learning Management System (LMS) designed specifically for IT education. The platform goes beyond traditional course management by integrating AI to provide personalized learning experiences through a **RAG** architecture.
+EduSpace is an LMS for IT education, featuring an AI chatbot, PDF-based quiz generation, course and assignment management, online payments, and learning progress tracking.
 
----
+## Project Structure
 
-## AI-Powered Features
+```text
+EduAI/
+├── backend/   # Express API, MongoDB, Socket.IO, AI, payments
+├── frontend/  # React + Vite
+└── README.md
+```
 
-- **AI Virtual Tutor:** A 24/7 virtual assistant that provides instant academic support. It utilizes the **Llama-3.1-8b-instant** model combined with internal course data (PDFs, lectures) to deliver high-precision answers, effectively preventing AI hallucinations.
-- **AI Quiz Generator:** Automatically generates Multiple-Choice Questions (MCQs) directly from PDF documents. This helps instructors save up to 80% of time on assessment design and allows students to perform instant self-evaluations.
-- **Online Payment:** Integrated with the **PayOS** payment gateway (supporting QR Codes and Bank Transfers), enabling seamless enrollment in specialized premium courses.
-- **Progress Analytics:** Visualizes learning journeys and academic performance through interactive dashboards.
+## Requirements
 
----
+- Node.js 20+
+- npm
+- MongoDB (local or Atlas)
+- Git (optional)
 
-## Core LMS Functionalities
+## Installation
 
-- **Instructor Studio:** A dedicated workspace for educators to create courses, upload multimedia content (Videos, Slides, PDFs), and manage student enrollments.
-- **Interactive Learning:**
-  - **Multimedia Player:** Seamlessly study through video lectures and integrated slide viewers.
-  - **Assignment Management:** Submit tasks, track deadlines, and receive feedback from instructors.
-- **Secure Payments:** Fully integrated with the **PayOS** gateway, supporting VietQR and Bank Transfers for seamless course purchases.
-- **Multi-Role System:** Secure access control for **Students**, **Instructors**, and **Administrators** to ensure a streamlined educational workflow.
-- **Certification:** Automated generation of completion certificates upon fulfilling course requirements.
+Install dependencies from the project root:
 
-## Tech Stack
+```bash
+cd backend
+npm ci
 
-### Frontend
+cd ../frontend
+npm ci
+```
 
-- **Framework:** React.js (v18.2.0) powered by **Vite**
-- **State Management:** Redux Toolkit
-- **Styling:** Tailwind CSS
-- **Animations:** Framer Motion
+Create environment files:
 
-### Backend
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
 
-- **Runtime:** Node.js & Express.js
-- **Database:** MongoDB (NoSQL) with **Vector Search** capabilities
-- **AI Engine:**
-  - **Inference:** Llama-3.1-8b-instant (via Groq/Ollama)
-  - **Embedding:** `models/gemini-embedding-001`
-- **Payment Gateway:** PayOS API
+On Windows PowerShell, use `Copy-Item` instead of `cp`.
 
-## Installation and Setup
+## Backend Configuration
 
-### Prerequisites
+Configure `backend/.env`:
 
-- Node.js (v18 or higher)
-- MongoDB Atlas or Local MongoDB instance
-- API Keys: Google Gemini, Groq (for Llama 3.1), and PayOS credentials.
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+MONGO_URI=mongodb://127.0.0.1:27017/eduspace
+JWT_SECRET=your-secure-secret
+```
 
-### Step-by-Step Guide
+Optional integrations:
 
-1. **Clone the repository:**
+| Variables | Feature |
+|---|---|
+| `GOOGLE_API_KEY`, `GEMINI_API_KEY` | Embeddings and AI vision |
+| `GROQ_API_KEY` | AI chatbot |
+| `PINECONE_API_KEY`, `PINECONE_INDEX` | RAG vector storage |
+| `CLOUD_NAME`, `API_KEY`, `API_SECRET` | Cloudinary uploads |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS` | Email and OTP |
+| `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | QR payments |
 
-   ```bash
-   git clone https://github.com/yourusername/eduspace-lms.git
-   cd eduspace-lms
-   ```
+Optional services only require configuration when using their corresponding features.
 
-2. **Backend Configuration:**
+## Run Locally
 
-   ```bash
-   cd server
-   npm install
-   ```
+**1. Start MongoDB** (if using a local instance).
 
-   Create a `.env` file in the `server` directory:
+**2. Start the backend:**
 
-   ```env
-   DATABASE_URL=mongodb://127.0.0.1:27017/yourdbname
-   PORT=5000
-   MAIL_HOST=smtp.gmail.com
-   MAIL_USER="example@example.com"
-   MAIL_PASS="examplepassword"
-   JWT_SECRET="example"
-   PAYOS_CLIENT_ID="example"
-   PAYOS_API_KEY="example"
-   PAYOS_CHECKSUM_KEY="example"
-   GROQ_API_KEY="example"
-   GOOGLE_API_KEY="example"
-   PINECONE_API_KEY="example"
-   PINECONE_INDEX="example"
-   CLIENT_URL=http://localhost:5173
-   ```
+```bash
+cd backend
+node server.js
+```
 
-3. **Frontend Configuration:**
+Backend: `http://localhost:5000`
 
-   ```bash
-   cd ../client
-   npm install
-   ```
+Health check:
 
-4. **Run the application:**
+```bash
+curl http://localhost:5000/api/health
+```
 
-   From the root directory, execute:
+**3. Start the frontend in a separate terminal:**
 
-   ```bash
-   npm run dev
-   ```
+```bash
+cd frontend
+npm run dev
+```
 
-   *The application will be accessible at: `http://localhost:5173`*
+Frontend: `http://localhost:5173`
+
+Ensure `frontend/.env` contains:
+
+```env
+VITE_APP_URL=http://localhost:5000/api/
+```
+
+## Demo Workflow
+
+1. Open `http://localhost:5173`.
+2. Register and log in.
+3. Browse available courses.
+4. Create courses and add content according to account permissions.
+5. Test AI, uploads, email, and payment features after configuring the required API keys.
+
+**Note:** No default demo accounts or seed data are provided. Register an account and create the required data manually.
+
+## Production Build
+
+```bash
+cd frontend
+npm run build
+```
+
+Output: `frontend/dist`.
+
+## Troubleshooting
+
+- **Database connection failed:** Check MongoDB status and `MONGO_URI`.
+- **Frontend cannot connect:** Verify backend port and `VITE_APP_URL`.
+- **CORS or Socket.IO errors:** Ensure `CLIENT_URL` matches the frontend URL.
+- **AI, upload, email, or payment errors:** Verify API keys, permissions, and service quotas.
+
+## Security
+
+- Never commit `.env` files or expose API keys.
+- Use strong, unique secrets.
+- Keep development and production credentials separate.
