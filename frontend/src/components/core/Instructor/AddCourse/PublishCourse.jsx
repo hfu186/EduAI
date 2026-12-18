@@ -6,7 +6,7 @@ import { apiConnector } from "../../../../services/apiConnector"
 import { toast } from "react-hot-toast"
 import { MdOutlineSendAndArchive, MdOutlineArrowBack } from "react-icons/md"
 
-const ALREADY_REVIEWED_STATUSES = ["Approved", "Published"]
+const ALREADY_REVIEWED_STATUSES = ["Approved", "Published", "Rejected"]
 
 export default function SubmitForReview() {
   const dispatch = useDispatch()
@@ -35,11 +35,25 @@ export default function SubmitForReview() {
   const saveCourseContent = async () => {
     const formData = new FormData()
     formData.append("courseId", course._id)
-
+    if (!isAlreadyApproved) formData.append("status", "Draft")
     await apiConnector("PUT", "/course/editCourse", formData, {
       Authorization: `Bearer ${token}`,
     })
   }
+  const saveDraftAndExit = async () => {
+  if (isAlreadyApproved) return goToMyCourses() 
+
+  setLoading(true)
+  try {
+    await saveCourseContent()
+    toast.success("Saved as Draft")
+    goToMyCourses()
+  } catch (error) {
+    toast.error(error?.response?.data?.message || "Failed to save draft")
+  } finally {
+    setLoading(false)
+  }
+}
 
   const submitForAdminReview = async () => {
     await apiConnector(
@@ -187,7 +201,7 @@ export default function SubmitForReview() {
           <button
             type="button"
             disabled={loading}
-            onClick={goToMyCourses}
+            onClick={saveDraftAndExit}
             className="rounded-lg border border-richblack-600 px-4 py-2 text-sm font-semibold text-richblack-300 transition-colors hover:bg-richblack-700 hover:text-richblack-5 disabled:opacity-50"
           >
             {isAlreadyApproved ? "Exit Without Saving" : "Save as Draft & Exit"}

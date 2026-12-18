@@ -4,13 +4,13 @@ const { PineconeStore } = require("@langchain/pinecone");
 const Groq = require("groq-sdk");
 const { hasSubSectionCourseAccess } = require("../../utils/courseAccess");
 const { createEmbeddings, TaskType } = require("../../config/embeddings");
-
 const CHAT_MODEL = process.env.GROQ_CHAT_MODEL || "openai/gpt-oss-20b";
 const TOP_K_RESULTS = 3;
 const MIN_SCORE = Number(process.env.RAG_MIN_SCORE ?? 0.6);
 
 let groqClient = null;
 let pineconeIndex = null;
+const embeddings = createEmbeddings(TaskType.RETRIEVAL_QUERY);
 
 const getGroqClient = () => {
   if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -140,7 +140,6 @@ exports.chatWithSlide = async (req, res) => {
     }
 
     const safeQuestion = sanitizeText(String(question));
-    const embeddings = createEmbeddings(TaskType.RETRIEVAL_QUERY);
     const vectorStore = await getVectorStore(
       embeddings,
       subSectionId.toString()
@@ -149,10 +148,16 @@ exports.chatWithSlide = async (req, res) => {
     const startedAt = Date.now();
     let scored;
     try {
-      scored = await vectorStore.similaritySearchWithScore(
-        safeQuestion,
-        TOP_K_RESULTS
-      );
+      console.time("1-embedding");
+const vector = await embeddings.embedQuery(safeQuestion);
+console.timeEnd("1-embedding");
+
+console.time("2-pinecone");
+scored = await vectorStore.similaritySearchVectorWithScore(
+  vector,
+  TOP_K_RESULTS
+);
+console.timeEnd("2-pinecone");
     } catch (error) {
       console.error("SIMILARITY_SEARCH_ERROR:", error.message);
       return res.status(503).json({
@@ -167,7 +172,11 @@ exports.chatWithSlide = async (req, res) => {
     const scores = relevant.map(([, score]) => score);
     const retrievalMs = Date.now() - startedAt;
     const context = buildContextFromResults(searchResults);
-    const answer = await generateGroqAnswer(safeQuestion, context);
+    console.time("AI tra loi");
+const answer = await generateGroqAnswer(safeQuestion, context);
+console.timeEnd("AI tra loi");
+
+console.log("Tim kiem (ms):", retrievalMs);
     const latencyMs = Date.now() - startedAt;
     const payload = { success: true, answer };
     if (process.env.EVAL_MODE === "true") {

@@ -73,7 +73,7 @@ const StatCard = ({ label, value, icon, accent, sub }) => (
       width: 40, height: 40, borderRadius: 12,
       background: accent + "22", border: `1px solid ${accent}44`,
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontSize: 18,
+      fontSize: 16,
     }}>{icon}</div>
     <div>
       <p style={{ color: "#555", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{label}</p>

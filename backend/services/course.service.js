@@ -97,7 +97,7 @@ exports.createCourse = async ({
     level: level || "Beginner",
     instructions: parseArrayField(instructions),
     thumbnail: uploadHelper.getFileBase64(thumbnail),
-    status: status || "Draft",
+    status: "Draft",
   })
 
   await User.findByIdAndUpdate(
@@ -129,11 +129,12 @@ const updateCourseFields = (course, updates, thumbnail) => {
     "category",
     "tag",
     "instructions",
+
   ]
 
   for (const key of allowedFields) {
     if (updates[key] === undefined) continue
-
+    
     if (key === "tag" || key === "instructions") {
       course[key] = parseArrayField(updates[key])
     } else {

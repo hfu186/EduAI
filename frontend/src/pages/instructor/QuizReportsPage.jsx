@@ -320,13 +320,7 @@ export default function QuizReportsPage() {
                   >
                     {editingReportId === report._id ? "Close editor" : "Edit reported question"}
                   </button>
-                  <span className="text-xs text-richblack-400">
-                    Fixing the quiz creates a new version and resolves the report.
-                  </span>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {[
+{[
                     { value: "pending", label: "Pending" },
                     { value: "reviewed", label: "Reviewed" },
                     { value: "dismissed", label: "Dismissed" },

@@ -57,7 +57,9 @@ export default function CourseApproval() {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(body?.message || `Could not load slide (${response.status}).`);
+        throw new Error(
+          body?.message || `Could not load slide (${response.status}).`,
+        );
       }
 
       const objectUrl = URL.createObjectURL(await response.blob());
@@ -174,9 +176,7 @@ export default function CourseApproval() {
       0,
     );
   };
-  const pendingCount = courses.filter(
-    (c) => c.status === "Draft" || c.status === "Pending",
-  ).length;
+  const pendingCount = courses.filter((c) => c.status === "Pending").length;
 
   return (
     <div className="space-y-8 ">
@@ -276,7 +276,6 @@ export default function CourseApproval() {
                     )}
                   </div>
                 </div>
-
                 <div className="mt-4 flex items-center justify-between border-t border-richblack-700 pt-3">
                   <button
                     onClick={() => setSelectedCourse(course)}
@@ -284,21 +283,23 @@ export default function CourseApproval() {
                   >
                     VIEW DETAILS <FaChevronRight size={10} />
                   </button>
-                  <button
-                    onClick={() =>
-                      handleStatus(
-                        course._id,
-                        course.status === "Pending" ? "Published" : "Pending",
-                      )
-                    }
-                    className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      course.status === "Pending"
-                        ? "bg-caribbeangreen-200 text-black shadow-md hover:bg-caribbeangreen-100"
-                        : "bg-pink-700 text-white hover:bg-pink-600"
-                    }`}
-                  >
-                    {course.status === "Pending" ? "Approve" : "Revoke"}
-                  </button>
+                  {course.status !== "Draft" && (
+                    <button
+                      onClick={() =>
+                        handleStatus(
+                          course._id,
+                          course.status === "Pending" ? "Published" : "Draft",
+                        )
+                      }
+                      className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        course.status === "Pending"
+                          ? "bg-caribbeangreen-200 text-black shadow-md hover:bg-caribbeangreen-100"
+                          : "bg-pink-700 text-white hover:bg-pink-600"
+                      }`}
+                    >
+                      {course.status === "Pending" ? "Approve" : "Revoke"}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -583,29 +584,23 @@ export default function CourseApproval() {
 
             {/* Footer actions */}
             <div className="p-5 md:p-6 bg-richblack-900/80 border-t border-richblack-700 flex flex-wrap justify-end gap-3 shrink-0">
-              <button
-                onClick={() => setSelectedCourse(null)}
-                className="px-6 py-2.5 rounded-xl bg-richblack-700 text-richblack-50 font-bold hover:bg-richblack-600 transition-all text-xs uppercase tracking-widest"
-              >
-                Close
-              </button>
-              <button
-                onClick={() =>
-                  handleStatus(
-                    selectedCourse._id,
-                    selectedCourse.status === "Draft" ? "Published" : "Draft",
-                  )
-                }
-                className={`px-7 py-2.5 rounded-xl font-black transition-all hover:scale-[1.03] text-xs uppercase tracking-widest shadow-lg ${
-                  selectedCourse.status === "Draft"
-                    ? "bg-yellow-50 text-black shadow-yellow-100/20"
-                    : "bg-pink-700 text-white hover:bg-pink-600"
-                }`}
-              >
-                {selectedCourse.status === "Draft"
-                  ? "Confirm & Publish"
-                  : "Revoke Publication"}
-              </button>
+                <button
+                  onClick={() => handleStatus(selectedCourse._id, "Draft")}
+                  className="px-7 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg bg-pink-700 text-white hover:bg-pink-600 transition-all"
+                >
+                  Reject 
+                </button>
+            
+              {selectedCourse.status === "Pending" && (
+                <button
+                  onClick={() => handleStatus(selectedCourse._id, "Published")}
+                  className="px-7 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg bg-yellow-50 text-black hover:scale-[1.03] transition-all"
+                >
+                  Confirm & Publish
+                </button>
+              )}
+
+           
             </div>
           </div>
         </div>

@@ -47,22 +47,18 @@ export default function AssignmentSubmissions() {
     fetchSubmissions();
   }, [assignmentId, token]);
 
-  // Open grading modal
   const openGradeModal = (submission) => {
     setSelectedSubmission(submission);
-    // If already graded, restore previous grade; otherwise leave blank
     setGrade(submission.grade || "");
     setFeedback(submission.feedback || "");
   };
 
-  // Close modal
   const closeGradeModal = () => {
     setSelectedSubmission(null);
     setGrade("");
     setFeedback("");
   };
 
-  // Handle grading API call
   const handleGradeSubmission = async (e) => {
     e.preventDefault();
 
@@ -75,7 +71,7 @@ export default function AssignmentSubmissions() {
     try {
       const response = await apiConnector(
         "POST",
-        courseEndpoints.GRADE_ASSIGNMENT_API, // Ensure this endpoint is declared.
+        courseEndpoints.GRADE_ASSIGNMENT_API, 
         {
           submissionId: selectedSubmission._id,
           grade: grade,
@@ -105,14 +101,15 @@ export default function AssignmentSubmissions() {
 
   return (
     <div className="mt-4 h-[calc(100vh-6rem)] text-white relative">
+      <div className="flex gap-2">
       <button
         onClick={() => navigate(`/dashboard/course/${courseId}`)}
-        className="flex items-center gap-x-2 text-richblack-300 mb-6 hover:text-yellow-200 transition-colors"
+        className="flex items-center text-richblack-300 mb-6 hover:text-yellow-200 transition-colors"
       >
-        <IoIosArrowBack /> <span>Back</span>
+        <IoIosArrowBack size={20} />
       </button>
-
       <h1 className="text-2xl font-bold mb-6">Grade Assignments</h1>
+      </div>
 
       {loading ? (
         <div>Loading...</div>
@@ -132,16 +129,16 @@ export default function AssignmentSubmissions() {
                 <div>
                   <div className="flex items-center gap-x-3">
                     <img
-                      src={sub.studentId.image}
+                      src={sub.studentId?.image || "/default-avatar.png"}
                       alt="avatar"
                       className="w-10 h-10 rounded-full object-cover"
                     />
                     <div>
                       <p className="font-bold text-lg text-richblack-5">
-                        {sub.studentId.firstName} {sub.studentId.lastName}
+                        {sub.studentId?.firstName} {sub.studentId?.lastName}
                       </p>
                       <p className="text-richblack-300 text-sm">
-                        {sub.studentId.email}
+                        {sub.studentId?.email}
                       </p>
                     </div>
                   </div>
@@ -192,7 +189,8 @@ export default function AssignmentSubmissions() {
             {/* Header Modal */}
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-semibold text-richblack-5">
-                Grade submission for {selectedSubmission.studentId.firstName}
+                Grade submission for{" "}
+                {selectedSubmission.studentId?.firstName || "Unknown"}{" "}
               </h3>
               <button onClick={closeGradeModal}>
                 <IoMdClose className="text-2xl text-richblack-5 hover:text-pink-200" />

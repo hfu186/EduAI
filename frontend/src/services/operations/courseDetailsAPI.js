@@ -301,7 +301,6 @@ export const updateSubSection = async (data, token) => {
     }
 
     result = response?.data?.data;
-    toast.success("Lecture Updated");
   } catch (error) {
     console.log("UPDATE SUB-SECTION API ERROR............", error);
 

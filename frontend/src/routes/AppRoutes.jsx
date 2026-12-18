@@ -38,7 +38,7 @@ import UserManagement from "@/pages/admin-pages/UserManagement";
 import CourseApproval from "@/pages/admin-pages/CourseApproval";
 import InstructorList from "@/pages/admin-pages/InstructorManagement";
 import AdminCategoryManager from "@/pages/admin-pages/CategoryManagement";
-import AssignmentSubmit from "@/components/core/Instructor/InstructorCourses/AssignmentSubmit";
+import AssignmentSubmit from "../components/core/Instructor/InstructorCourses/AssignmentSubmit";
 import CourseContent from "@/components/core/Instructor/InstructorCourses/CourseContent";
 import InstructorRequest from "@/components/core/Auth/InstructorRequest";
 import ChatList from "@/pages/chat/ChatList";

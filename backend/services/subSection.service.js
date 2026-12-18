@@ -26,7 +26,7 @@ const getUpdatedCourse = async (courseId) =>
       path: "courseContent",
       populate: {
         path: "subSection",
-        select: "title type description slides aiMetadata",
+        select: "title type description slides quiz assignment aiMetadata",
       },
     })
     .lean();
@@ -237,7 +237,13 @@ const updateSubSection = async ({
 
     const cleanedQuestions =
       questionsArray.map(
-        ({ _id, ...rest }) => rest
+        ({ _id, question, options, correctAnswer }) => ({
+          question: String(question || "").trim(),
+          options: Array.isArray(options)
+            ? options.map((option) => String(option || "").trim())
+            : [],
+          correctAnswer: Number(correctAnswer),
+        })
       );
 
     if (!subSection.quiz) {

@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -45,7 +46,7 @@ export default function InstructorRequest() {
     experience: "",
   });
   const [errors, setErrors] = useState({});
-  const [accountType, setAccountType] = useState(user?.accountType || null);
+  const [ setAccountType] = useState(user?.accountType || null);
   const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -74,7 +75,7 @@ export default function InstructorRequest() {
           const userData = response.data.data;
 
           setRequestStatus(userData.instructorRequestStatus || null);
-          setAccountType(userData.accountType);
+          setAccountType(userData.accountType || "student");
 
           dispatch(
             setUser({
@@ -82,7 +83,6 @@ export default function InstructorRequest() {
               ...userData,
             }),
           );
-         
         }
       } catch (error) {
         console.log("GET_INSTRUCTOR_REQUEST_STATUS_ERROR...", error);
@@ -229,7 +229,6 @@ export default function InstructorRequest() {
     }
   };
 
-  // Tiến độ các mục bắt buộc
   const requiredChecks = [
     !!formData.firstName.trim(),
     !!formData.lastName.trim(),
@@ -591,7 +590,6 @@ function Field({ label, required, error, children }) {
     </div>
   );
 }
-
 function FileThumb({ file }) {
   const [src, setSrc] = useState(null);
 

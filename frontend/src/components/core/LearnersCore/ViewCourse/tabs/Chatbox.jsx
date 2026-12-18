@@ -65,13 +65,13 @@ function AIChatbot({ token, subSectionId }) {
       )}
 
       {isOpen && (
-        <div className="overflow-y-auto bg-richblack-800 border border-richblack-700 w-[350px] h-[450px] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+        <div className="overflow-y-auto bg-richblack-800 border border-richblack-700 w-[350px] h-[440px] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
           {/* Header */}
           <div className="bg-richblack-700 p-4 flex justify-between items-center border-b border-richblack-600">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-caribbeangreen-200 rounded-full animate-pulse"></div>
               <span className="font-semibold text-yellow-50 font-inter">
-                AI Assistant
+                Chatbot Assistant
               </span>
             </div>
             <button
